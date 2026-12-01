@@ -340,6 +340,9 @@ const baseline=[
 const KEY="mitchell_training_journal_v1";
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 let records;try{records=JSON.parse(localStorage.getItem(KEY))||baseline}catch{records=baseline}
+// Daily weigh-ins (e.g. sent by replying to the morning reminder), stored in the bodyweight_log table.
+var weighIns=[];try{weighIns=JSON.parse(localStorage.getItem('max_gains_weighins'))||[]}catch{weighIns=[]}
+async function loadWeighIns(){if(!client||!currentUser)return;try{const {data,error}=await client.from('bodyweight_log').select('day,weight_kg').order('day');if(error)throw error;weighIns=(data||[]).map(x=>({date:String(x.day),weight:Number(x.weight_kg)}));localStorage.setItem('max_gains_weighins',JSON.stringify(weighIns));renderProgress();fillBodyweight()}catch(e){console.warn('Weigh-ins:',e?.message||e)}}
 const $=id=>document.getElementById(id);
 const TEST_SESSIONS=new Set(['2026-10-05|Monday — Push','2026-10-06|Tuesday — Pull']);
 const HIDDEN_WORKOUTS_KEY='max_gains_hidden_workouts_v64';
@@ -573,6 +576,7 @@ async function uploadRecord(r){if(!currentUser||!client){$('status').textContent
 
 async function loadCloud(){
  if(!currentUser||!client)return;
+ loadWeighIns();
  cloudMessage('Downloading cloud workout history…');
  try{
   const ws=await fetchAllCloud('workouts','*','workout_date',false);
@@ -643,7 +647,7 @@ function renderProgress(){
  const clean=records.filter(r=>!isDeletedTest(r));
  const done=clean.filter(r=>!['missed','rest'].includes(r.status));
  const missed=clean.filter(r=>r.status==='missed');const partial=clean.filter(r=>r.status==='partial');
- const bodyWeights=journalEntries.filter(e=>e.kind==='body'&&Number(e.data.weight)>0).map(e=>({date:e.date,weight:Number(e.data.weight),source:'Body'}));
+ const bodyWeights=journalEntries.filter(e=>e.kind==='body'&&Number(e.data.weight)>0).map(e=>({date:e.date,weight:Number(e.data.weight),source:'Body'})).concat(weighIns.filter(w=>w.weight>0).map(w=>({date:w.date,weight:w.weight,source:'Weigh-in'})));
  const trainingWeights=clean.filter(r=>Number(r.bodyweight)>0).map(r=>({date:r.date,weight:Number(r.bodyweight),source:'Training'}));
  const latest=[...bodyWeights,...trainingWeights].sort((a,b)=>b.date.localeCompare(a.date)|| (a.source==='Body'?-1:1))[0];
  $('progressSummary').innerHTML=`<div class="grid"><div class="note"><strong>${done.length}</strong><br>Recorded training sessions</div><div class="note"><strong>${partial.length}</strong><br>Partial sessions</div><div class="note"><strong>${missed.length}</strong><br>Missed sessions</div><div class="note"><strong>${latest?latest.weight.toFixed(1)+' kg':'—'}</strong><br>Latest recorded bodyweight${latest?`<div class="muted">${latest.date} · ${latest.source}</div>`:''}</div></div>`;
@@ -1347,8 +1351,10 @@ function renderStrength(){
 
 function renderBody(){
  const box=document.getElementById('bodyTrend');if(!box)return;
- const pts=records.filter(r=>!isDeletedTest(r)&&Number(r.bodyweight)>0).map(r=>({date:String(r.date),w:Number(r.bodyweight)}));
- if(!pts.length){box.innerHTML='<p class="muted">Add your bodyweight on the Train screen to see your weekly average here.</p>';return}
+ const byDate={};records.filter(r=>!isDeletedTest(r)&&Number(r.bodyweight)>0).forEach(r=>{byDate[String(r.date)]=Number(r.bodyweight)});
+ weighIns.forEach(w=>{if(w.weight>0)byDate[w.date]=w.weight});
+ const pts=Object.entries(byDate).map(([date,w])=>({date,w}));
+ if(!pts.length){box.innerHTML='<p class="muted">Reply to your morning reminder with your weight, or add it on the Train screen, to see your weekly average here.</p>';return}
  const monday=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
  const wk={};pts.forEach(p=>{(wk[monday(p.date)]=wk[monday(p.date)]||[]).push(p.w)});
  const weeks=Object.keys(wk).sort().slice(-8).map(k=>({k,avg:wk[k].reduce((a,b)=>a+b,0)/wk[k].length,n:wk[k].length}));
@@ -1363,7 +1369,8 @@ function fillBodyweight(){
  const el=document.getElementById('bodyweight');if(!el)return;
  const workout=$('workout').value,date=$('date').value;
  const saved=records.find(r=>r.workout===workout&&r.date===date);
- el.value=saved&&Number(saved.bodyweight)>0?saved.bodyweight:'';
+ const wi=weighIns.find(w=>w.date===date);
+ el.value=saved&&Number(saved.bodyweight)>0?saved.bodyweight:(wi?wi.weight:'');
  const last=records.filter(r=>!isDeletedTest(r)&&Number(r.bodyweight)>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
  el.placeholder=last?String(last.bodyweight):'optional';
 }
