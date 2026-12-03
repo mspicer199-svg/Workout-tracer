@@ -315,7 +315,7 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 .mg-vol-track .band{position:absolute;left:41.66%;width:41.66%;top:0;bottom:0;background:#1d3a2c}
 .mg-vol-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
 .mg-vol-track .fill.low{background:#f0b35a}.mg-vol-track .fill.ok{background:var(--good)}.mg-vol-track .fill.high{background:#ff7a7a}
-</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V7.3</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
+</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V7.4</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
 <nav class="nav" aria-label="Journal sections"><button class="active" data-tab="training">Train</button><button data-tab="history">History</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav><div class="view" id="view-training">
 <section class="card"><div class="row"><div><h2 style="margin:0">Training journal</h2><div class="sub" id="weekLabel">Week 1 · Baseline</div></div><span class="pill">Active</span></div>
 <div class="grid training-selectors"><div class="wide"><label for="workout">Workout</label><select id="workout"></select></div>
@@ -382,12 +382,38 @@ function warmupGuidanceFor(name,position,workout){
  return 'Optional 0–1 light familiarisation set of 8–12 controlled reps, if the muscle/joint needs it.';
 }
 function setWeek(){const start=new Date("2026-10-19T12:00:00"),d=new Date($("date").value+"T12:00:00");const week=Math.max(1,Math.floor((d-start)/604800000)+1);$("weekLabel").textContent=`Week ${week} · ${week===1?"Baseline":"Progress"}`}
+// Remember every exercise's last weight and reps from any earlier session: same day first, then any day,
+// including older names for the same exercise (e.g. Flat Dumbbell Press -> Flat Dumbbell Chest Press).
+const EXERCISE_ALIASES={
+ 'Chest-Supported Row (upper-back bias)':['Plate-Loaded Chest-Supported Row','Chest-Supported Row'],
+ 'Chest-Supported Row':['Plate-Loaded Chest-Supported Row','Chest-Supported Row (upper-back bias)'],
+ 'Flat Dumbbell Chest Press':['Flat Dumbbell Press'],
+ 'Medium-Grip Lat Pulldown':['Wide-Grip Lat Pulldown'],
+ 'Pec Deck Fly':['Pec Deck'],
+ 'Lying Leg Curl':['Seated Leg Curl'],
+ 'Cable Triceps Pushdown':['Triceps Pushdown'],
+ 'Triceps Pushdown':['Cable Triceps Pushdown'],
+ 'Single-Arm Cable Lateral Raise':['Cable Lateral Raise'],
+ 'Incline Smith Press (top set)':['Incline Smith Press'],'Incline Smith Press (back-offs)':['Incline Smith Press'],
+ 'Hack Squat (top set)':['Hack Squat'],'Hack Squat (back-offs)':['Hack Squat'],
+ 'Romanian Deadlift (top set)':['Romanian Deadlift'],'Romanian Deadlift (back-offs)':['Romanian Deadlift']
+};
+function lastExerciseFor(name,workout,date){
+ const all=records.filter(r=>r.date<date&&!['rest','missed'].includes(r.status)&&!isDeletedTest(r)).sort((a,b)=>b.date.localeCompare(a.date));
+ const forms=[name,...(EXERCISE_ALIASES[name]||[])];
+ for(const scope of [true,false])for(const form of forms)for(const r of all){
+  if(scope&&r.workout!==workout)continue;
+  const ex=(r.exercises||[]).find(e=>e.name===form&&(e.sets||[]).some(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0));
+  if(ex)return{exercise:{...ex,sets:(ex.sets||[]).filter(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0)},date:r.date,workout:r.workout,form,similar:form!==name};
+ }
+ return null;
+}
 function render(){
  setWeek();const workout=$("workout").value,date=$("date").value,prev=prevFor(workout,date),saved=records.find(r=>r.workout===workout&&r.date===date);
   const items=(plan[workout]||[]).length?plan[workout]:(prev?.exercises||[]).map(e=>[e.name,e.sets.length,""]);
  $("exercises").innerHTML="";
  items.forEach(([name,n,range],ei)=>{
-  const old=prev?.exercises.find(e=>e.name===name),current=saved?.exercises.find(e=>e.name===name),box=document.createElement('div');box.className='exercise';
+  const old=lastExerciseFor(name,workout,date)?.exercise,current=saved?.exercises.find(e=>e.name===name),box=document.createElement('div');box.className='exercise';
   let rows='<div class="sethead"><span>Set</span><span>kg</span><span>Reps</span></div>';
   for(let i=0;i<n;i++){
    const s=current?.sets?.[i]||['','',''];const prior=old?.sets?.[i]||[];
@@ -989,7 +1015,7 @@ const css=document.createElement('style');css.textContent=`
 #mg6Editor .day-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#mg6Editor .day-title input{flex:1 1 200px}
 #mg6Editor .note{font-size:13px}#mg6Editor .toolbar{display:flex;flex-wrap:wrap;gap:5px}
 `;document.head.appendChild(css);
-const panel=document.createElement('section');panel.id='mg6Editor';panel.innerHTML=`<h2>Training Programme Editor · v7.3</h2><p>Customise workouts, exercise order, working sets and rep ranges. Changes affect future sessions only. Existing records are kept unchanged.</p><div id="mg6Days"></div><div class="toolbar"><button id="mg6AddDay" type="button">+ Add workout day</button><button id="mg6Save" class="primary" type="button">Save programme</button><button id="mg6Reset" class="danger" type="button">Restore original programme</button></div><p id="mg6Message" class="note" role="status">Programme changes save locally and sync privately when signed in. Export backups regularly.</p>`;
+const panel=document.createElement('section');panel.id='mg6Editor';panel.innerHTML=`<h2>Training Programme Editor · v7.4</h2><p>Customise workouts, exercise order, working sets and rep ranges. Changes affect future sessions only. Existing records are kept unchanged.</p><div id="mg6Days"></div><div class="toolbar"><button id="mg6AddDay" type="button">+ Add workout day</button><button id="mg6Save" class="primary" type="button">Save programme</button><button id="mg6Reset" class="danger" type="button">Restore original programme</button></div><p id="mg6Message" class="note" role="status">Programme changes save locally and sync privately when signed in. Export backups regularly.</p>`;
 // Existing Settings tab if present, otherwise create a separate settings-like panel on the page.
 const settings=document.querySelector('#view-settings')||document.querySelector('[data-settings-panel]');
 if(settings)settings.appendChild(panel);else{
@@ -1030,42 +1056,15 @@ window.maxGainsApplyCloudProgramme=(days,cloudDate)=>{if(!valid(days))return;con
 /* MAX GAINS V6.2: contextual per-exercise progression. No changes to stored workouts. */
 (()=>{
 'use strict';
-const aliases={
- 'Chest-Supported Row (upper-back bias)':['Plate-Loaded Chest-Supported Row','Chest-Supported Row'],
- 'Chest-Supported Row':['Plate-Loaded Chest-Supported Row','Chest-Supported Row (upper-back bias)'],
- 'Flat Dumbbell Chest Press':['Flat Dumbbell Press'],
- 'Medium-Grip Lat Pulldown':['Wide-Grip Lat Pulldown'],
- 'Pec Deck Fly':['Pec Deck'],
- 'Lying Leg Curl':['Seated Leg Curl'],
- 'Cable Triceps Pushdown':['Triceps Pushdown'],
- 'Triceps Pushdown':['Cable Triceps Pushdown'],
- 'Single-Arm Cable Lateral Raise':['Cable Lateral Raise'],
- 'Incline Smith Press (top set)':['Incline Smith Press'],'Incline Smith Press (back-offs)':['Incline Smith Press'],
- 'Hack Squat (top set)':['Hack Squat'],'Hack Squat (back-offs)':['Hack Squat'],
- 'Romanian Deadlift (top set)':['Romanian Deadlift'],'Romanian Deadlift (back-offs)':['Romanian Deadlift']
-};
+const aliases=EXERCISE_ALIASES;
 const fmt=v=>Number(v).toLocaleString(undefined,{maximumFractionDigits:2});
-function pastExercise(name,workout,date){
- const all=[...records].filter(r=>r.date<date&&!['rest','missed'].includes(r.status)&&!isDeletedTest(r));
- all.sort((a,b)=>b.date.localeCompare(a.date));
- // Prefer the same exercise in the same workout, then an earlier renamed variation,
- // and only then a matching exercise on a different day (e.g. moved cable crunch).
- const forms=[name,...(aliases[name]||[])];
- for(const scope of [true,false])for(const form of forms){
-  for(const r of all){if(scope&&r.workout!==workout)continue;
-   const ex=(r.exercises||[]).find(e=>e.name===form&&(e.sets||[]).some(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0));
-   if(ex)return{exercise:ex,date:r.date,workout:r.workout,similar:form!==name};
-  }
- }
- return null;
-}
+function pastExercise(name,workout,date){return lastExerciseFor(name,workout,date)}
 function rangeBounds(range){const m=String(range).match(/(\d+)\s*[-–—]\s*(\d+)/);return m?[Number(m[1]),Number(m[2])]:null}
 function buildSuggestion(name,workout,date,n,range){
  const found=pastExercise(name,workout,date),bounds=rangeBounds(range);
  const line=(txt,cls)=>`<div class="${cls}">${escapeHtml(txt)}</div>`;
  if(!found)return `<strong>Next-session progression · 1–2 RIR</strong>`+
   line(`First recorded ${name} session at this date: choose a weight allowing ${range||'controlled repetitions'} with 1–2 reps left in reserve.`, 'prog-rule');
- if(found.similar)return '<strong>Next-session progression · 1–2 RIR</strong>'+line('A similar movement was logged on '+found.date+'. Establish a fresh load for this variation; machine or grip changes can affect the appropriate weight.','prog-rule');
  const sets=(found.exercise.sets||[]).filter(a=>a[0]!==''&&a[1]!==''&&Number.isFinite(Number(a[0]))&&Number(a[1])>0).slice(0,n);
  if(!sets.length)return '<strong>Next-session progression · 1–2 RIR</strong>'+line('Establish your first valid working sets at this rep range.','prog-rule');
  const same=sets.every(a=>Number(a[0])===Number(sets[0][0]));
@@ -1093,7 +1092,7 @@ function buildSuggestion(name,workout,date,n,range){
  const changed=suggested.some((a,i)=>a[1]!==Number(sets[i][1]));
  const label=changed?`Suggested: ${display(suggested)}`:
      `Next: repeat or improve these loads/reps as appropriate to ${range||'the prescribed range'}`;
- const variation=found.similar?' · similar previous exercise':found.workout!==workout?' · '+found.workout:'';
+ const variation=(found.similar?' · logged as '+found.form:'')+(found.workout!==workout?' · '+found.workout:'');
  return '<strong>Next-session progression · 1–2 RIR</strong>'+
   line(`Previous (${found.date}${variation}): ${last}`,'prog-last')+
   line(label,'prog-next')+
