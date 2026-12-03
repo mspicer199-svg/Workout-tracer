@@ -314,7 +314,7 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 .mg-vol-track .band{position:absolute;left:41.66%;width:41.66%;top:0;bottom:0;background:#1d3a2c}
 .mg-vol-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
 .mg-vol-track .fill.low{background:#f0b35a}.mg-vol-track .fill.ok{background:var(--good)}.mg-vol-track .fill.high{background:#ff7a7a}
-</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V6.8</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
+</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V6.9</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
 <nav class="nav" aria-label="Journal sections"><button class="active" data-tab="training">Train</button><button data-tab="history">History</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav><div class="view" id="view-training">
 <section class="card"><div class="row"><div><h2 style="margin:0">Training journal</h2><div class="sub" id="weekLabel">Week 1 · Baseline</div></div><span class="pill">Active</span></div>
 <div class="grid training-selectors"><div class="wide"><label for="workout">Workout</label><select id="workout"></select></div>
@@ -338,7 +338,12 @@ const baseline=[
 {name:"Overhead Cable Triceps Extension",sets:[[31,12,""],[28,13,""],[28,10,""]]},
 {name:"Triceps Pushdown",sets:[[24,14,""],[24,11,""]]}]}];
 const KEY="mitchell_training_journal_v1";
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{
+ // Check for a new version on every open and when the app comes back to the screen; reload once when it arrives.
+ const hadController=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})})}).catch(()=>{});
+})}
 let records;try{records=JSON.parse(localStorage.getItem(KEY))||baseline}catch{records=baseline}
 // Daily weigh-ins (e.g. sent by replying to the morning reminder), stored in the bodyweight_log table.
 var weighIns=[];try{weighIns=JSON.parse(localStorage.getItem('max_gains_weighins'))||[]}catch{weighIns=[]}

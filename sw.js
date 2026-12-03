@@ -1,5 +1,5 @@
 // MAX GAINS service worker: opens offline, always prefers the newest files when online.
-const CACHE = 'max-gains-v7-2';
+const CACHE = 'max-gains-v8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './max-gains-logo.png?v=2'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
 
@@ -33,7 +33,8 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE);
     try {
       // Online: get the newest copy and keep it for the gym with no signal.
-      const fresh = await fetch(req);
+      // Pages skip the browser's HTTP cache so a new version shows on the next open.
+      const fresh = await fetch(req, req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') ? { cache: 'no-cache' } : undefined);
       if (fresh && (fresh.ok || fresh.type === 'opaque')) cache.put(req, fresh.clone());
       return fresh;
     } catch (e) {
