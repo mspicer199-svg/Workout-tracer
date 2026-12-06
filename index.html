@@ -269,6 +269,8 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 #view-training .setrow.mg-done input{border-color:#2f6b52;background:#0c1511}
 #view-training .exercise .prescription{font-size:15px;font-weight:700;color:#fff;background:#1d2a44;border:1px solid #31456b;border-radius:999px;padding:5px 11px;white-space:nowrap}
 #view-training .exercise .prescription::after{content:" reps";font-weight:500;color:#9db6e6}
+#view-training .exercise .prescription.mg-unit::after{content:none}
+#view-training .exercise .prescription.mg-jumps::after{content:" jumps"}
 #view-training .exercise h3{font-size:16px}
 .exercise.mg-backoff .mg-warmups,.exercise.mg-backoff .warmup-box{display:none!important}
 .mg-up{display:inline-block;margin:4px 0 0;font-size:12px;font-weight:700;color:#06210f;background:var(--good);border-radius:999px;padding:3px 10px}
@@ -315,7 +317,7 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 .mg-vol-track .band{position:absolute;left:41.66%;width:41.66%;top:0;bottom:0;background:#1d3a2c}
 .mg-vol-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
 .mg-vol-track .fill.low{background:#f0b35a}.mg-vol-track .fill.ok{background:var(--good)}.mg-vol-track .fill.high{background:#ff7a7a}
-</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V7.4</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
+</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V7.5</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
 <nav class="nav" aria-label="Journal sections"><button class="active" data-tab="training">Train</button><button data-tab="history">History</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav><div class="view" id="view-training">
 <section class="card"><div class="row"><div><h2 style="margin:0">Training journal</h2><div class="sub" id="weekLabel">Week 1 · Baseline</div></div><span class="pill">Active</span></div>
 <div class="grid training-selectors"><div class="wide"><label for="workout">Workout</label><select id="workout"></select></div>
@@ -328,7 +330,7 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 <section class="view" id="view-progress" hidden><div class="card"><h2>Progress dashboard</h2><div id="progressSummary"></div><h3>Strength</h3><p class="muted" style="margin-top:0">Estimated one-rep max from your best top set each session (Epley formula, sets of 12 reps or fewer).</p><div id="strengthCharts"></div><h3>Bodyweight</h3><div id="bodyTrend"></div><h3>Exercise analysis</h3><label>Select exercise</label><select id="analysisExercise"></select><div id="exerciseAnalysis" class="note"></div><h3>Weekly sets per muscle</h3><p class="muted" style="margin-top:0">Last 7 days. The shaded band is the 10–20 direct sets a week that research supports for most muscles.</p><div id="muscleAnalysis"></div><h3>Training coach</h3><div id="coachRecommendations" class="note"></div><h3>Recent training</h3><div id="progressWorkouts"></div><p class="muted">Progressive overload suggestions are based on completed sets, not missed or planned rest days.</p></div><div class="card"><h2>Training intelligence</h2><div id="trainingIntelligence"></div></div><div class="card"><h2>Nutrition targets and actuals</h2><p class="muted">Track daily totals. These are records, not food estimates.</p><form id="nutritionForm"><div class="grid"><div><label>Date</label><input name="date" type="date" required></div><div><label>Calories (kcal)</label><input name="calories" type="number" min="0" required></div><div><label>Protein (g)</label><input name="protein" type="number" min="0" required></div><div><label>Carbs (g)</label><input name="carbs" type="number" min="0" required></div><div><label>Fat (g)</label><input name="fat" type="number" min="0" required></div><div><label>Target calories (optional)</label><input name="target" type="number" min="0"></div></div><button class="btn" style="margin-top:12px">Save nutrition</button></form><div id="nutritionSummary"></div></div></section><section class="view" id="view-settings" hidden><section class="card" id="cloudPanel"><div class="row"><h2 style="margin:0">Cloud account</h2><span class="pill" id="cloudBadge">Not signed in</span></div><p id="cloudStatus">Sign in to sync your workout records securely.</p><div id="authFields" class="grid"><div class="wide"><label for="email">Email</label><input type="email" id="email" autocomplete="email" placeholder="you@example.com"></div><div class="wide"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="Password (at least 6 characters)"></div></div><div class="buttons"><button class="btn" id="signIn">Sign in</button><button class="btn secondary" id="signUp">Create account</button><button class="btn secondary" id="signOut" hidden>Sign out</button><button class="btn secondary" id="syncAll" hidden>Sync local history &amp; settings</button><button class="btn secondary" id="pullCloud" hidden>Refresh cloud history</button></div><div class="note">Saving a workout keeps a local copy and, when signed in and online, uploads it to your private Supabase account. Use “Upload all local workouts” once to migrate your earlier history. Full workout snapshots, programme settings and nutrition can also sync to your private account. Check sync messages and keep a JSON backup.</div></section></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-const plan={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",2,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",5,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",6,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",4,"12–20"],["Reverse Cable Fly",4,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",4,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",4,"8–15"],["Hanging Leg Raise",2,"10–20"]]};
+const plan={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",2,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",5,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",6,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Thursday — Park":[["Max-Height Jump",4,"5–10"],["Chest-to-Wall Handstand (secs)",3,"10–30 s"],["Pull-Up",3,"3–10"],["Dip",2,"5–15"],["Bent-Arm Hang Hold (elbows 90°)",5,"6 holds"],["Bar Triceps Extension Hold (elbows 90°)",5,"6 holds"],["Dead Hang (secs)",2,"20–60 s"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",2,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",4,"12–20"],["Reverse Cable Fly",4,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",4,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",4,"8–15"],["Hanging Leg Raise",2,"10–20"]],"Sunday — Park":[["Max-Height Jump",4,"5–10"],["Chest-to-Wall Handstand (secs)",3,"10–30 s"],["Pull-Up",3,"3–10"],["Dip",2,"5–15"],["Bent-Arm Hang Hold (elbows 90°)",5,"6 holds"],["Bar Triceps Extension Hold (elbows 90°)",5,"6 holds"],["Dead Hang (secs)",2,"20–60 s"]]};
 const baseline=[
 {date:"2026-10-19",workout:"Monday — Push",bodyweight:95,sleep:"",energy:7,baseline:true,exercises:[
 {name:"Incline Smith Press",sets:[[80,10,""],[80,8,""],[80,6,""]]},
@@ -373,6 +375,14 @@ function lastWarmupsFor(name,date){
 }
 // Percentages refer to the intended working weight, not an absolute kilogram prescription.
 function warmupGuidanceFor(name,position,workout){
+ if(/park/i.test(workout||'')){
+  if(/jump/i.test(name))return '5 minutes of brisk walking or an easy jog, 10 leg swings each side, then 3 easy practice jumps.';
+  if(/handstand/i.test(name))return 'Circle your wrists, then do one easy wall hold with your feet low on the wall.';
+  if(/^pull-up$/i.test(name))return 'One easy set of 2–3 reps, or a 10-second dead hang.';
+  if(/^dip$/i.test(name))return 'One easy set of 3–5 shallow dips.';
+  if(/hold/i.test(name))return 'You are already warm from the pull-ups and dips. Make the first hold about 70% effort.';
+  return 'No warm-up needed.';
+ }
  if(/\(back-offs\)$/.test(name))return 'No extra warm-up needed: you are already warm from the top set.';
  name=String(name).replace(/\s*\((top set|back-offs)\)$/,'');
  if((name==='Hack Squat'&&position===0)||name==='Romanian Deadlift'||name==='Incline Smith Press')return '3 progressive ramps: about 40–50% × 8, 60–70% × 5, 80–85% × 2–3. No failure.';
@@ -457,6 +467,7 @@ function render(){
 
 function renderTrainingTargets(workout,date){
  const out=$('trainingCoach');if(!out)return;
+ if(/park/i.test(workout||'')){out.innerHTML='<strong>Park rules:</strong> Stop pull-ups and dips 2–3 reps before failure. Tendon holds are 3 seconds on, 3 seconds off, at about 85–90% effort, alternating the two holds. Do jumps one at a time with a short reset. The +kg box fills in 0 for bodyweight; change it only if you wear a loaded backpack.';return}
  out.innerHTML='<strong>Progression rule:</strong> Stop isolation exercises 0–1 reps from failure and compound lifts 1–2 reps from failure. Add a controlled rep when possible at the same load; increase the smallest practical weight increment once every prescribed set reaches the top of its rep range. Exercise-specific suggestions appear above each warm-up section.';
 }
 function updateEnergy(){}
@@ -690,6 +701,9 @@ function renderProgress(){
 const muscleRules={Chest:/chest|pec|fly/i,Back:/row|pulldown|pullup|pullover/i,Shoulders:/lateral|shoulder|reverse|rear delt/i,Quads:/squat|leg press|leg extension/i,Hamstrings:/leg curl|romanian|rdl/i,Glutes:/hip thrust|glute|bridge/i,Adductors:/adductor/i,Abductors:/abduct/i,Biceps:/biceps|curl|hammer/i,Triceps:/triceps|pushdown|tricep extension/i,Calves:/calf/i,Core:/crunch|abdominal|leg raise/i};
 function muscleAssignments(name){
  const n=String(name||'').toLowerCase();
+ // Park tendon holds, jumps and skill work are for tendons, bone and skill, so they are not counted as muscle sets.
+ if(/\bhold\b|jump|handstand|dead hang/.test(n))return {primary:null,secondary:[],skip:true};
+ if(/\bdips?\b/.test(n))return {primary:'Chest',secondary:['Triceps','Shoulders']};
  if(/reverse pec deck|reverse cable fly|reverse fly|rear delt|rear-delt/.test(n))return {primary:'Shoulders',secondary:[]};
  if(/hip adductor|adduction|adductor/.test(n))return {primary:'Adductors',secondary:[]};
  if(/hip abduct|abduction|abductor/.test(n))return {primary:'Abductors',secondary:[]};
@@ -718,18 +732,22 @@ function renderAdvanced(){
  renderExerciseAnalysis();
  const start=new Date();start.setDate(start.getDate()-6);const recent=clean.filter(r=>!['missed','rest'].includes(r.status)&&r.date>=localDate(start)&&r.date<=today());
  const totals=Object.fromEntries(Object.keys(muscleRules).map(m=>[m,{direct:0,secondary:0}]));let unclassified=0;
- for(const r of recent)for(const ex of r.exercises||[]){const n=(ex.sets||[]).filter(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0).length;if(!n)continue;const a=muscleAssignments(ex.name);if(a.primary)totals[a.primary].direct+=n;else unclassified+=n;for(const m of a.secondary)totals[m].secondary+=n;}
+ for(const r of recent)for(const ex of r.exercises||[]){const n=(ex.sets||[]).filter(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0).length;if(!n)continue;const a=muscleAssignments(ex.name);if(a.skip)continue;if(a.primary)totals[a.primary].direct+=n;else unclassified+=n;for(const m of a.secondary)totals[m].secondary+=n;}
  $('muscleAnalysis').innerHTML=renderMuscleBars(totals,unclassified);
  $('coachRecommendations').innerHTML=buildCoachRecommendations();
 }
 
+// Weight × reps, or just reps for a bodyweight set logged as 0 kg (park pull-ups, dips, hangs).
+function setScore(a){const kg=Number(a[0]),reps=Number(a[1]);return kg>0?kg*reps:reps}
 function buildCoachRecommendations(){
  const byName=new Map();
  for(const r of records.filter(r=>!['missed','rest'].includes(r.status)&&!isDeletedTest(r)).sort((a,b)=>a.date.localeCompare(b.date))){
    for(const e of r.exercises||[]){
+     // Park tendon holds and jumps stay the same on purpose, so they are not flagged for progression.
+     if(/\bhold\b|jump/i.test(e.name))continue;
      const sets=e.sets.filter(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0);
      if(!sets.length)continue;
-     const best=Math.max(...sets.map(a=>Number(a[0])*Number(a[1])));
+     const best=Math.max(...sets.map(setScore));
      if(!byName.has(e.name))byName.set(e.name,[]);
      byName.get(e.name).push({date:r.date,best,sleep:Number(r.sleep)||null,energy:Number(r.energy)||null});
    }
@@ -753,8 +771,8 @@ function renderExerciseAnalysis(){
  const points=records.filter(r=>!isDeletedTest(r)&&!['missed','rest'].includes(r.status)).flatMap(r=>(r.exercises||[]).filter(e=>e.name===name).map(e=>({date:r.date,sets:e.sets.filter(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0)}))).filter(p=>p.sets.length).sort((a,b)=>a.date.localeCompare(b.date));
  if(!points.length){out.textContent='No recorded sets yet.';return}
  const volume=p=>p.sets.reduce((sum,a)=>sum+Number(a[0])*Number(a[1]),0);
- const bestSet=p=>[...p.sets].sort((a,b)=>Number(b[0])*Number(b[1])-Number(a[0])*Number(a[1]))[0];
- const latest=points.at(-1),previous=points.at(-2),best=[...points].sort((a,b)=>Number(bestSet(b)[0])*Number(bestSet(b)[1])-Number(bestSet(a)[0])*Number(bestSet(a)[1]))[0];
+ const bestSet=p=>[...p.sets].sort((a,b)=>setScore(b)-setScore(a))[0];
+ const latest=points.at(-1),previous=points.at(-2),best=[...points].sort((a,b)=>setScore(bestSet(b))-setScore(bestSet(a)))[0];
  const bestText=p=>{const a=bestSet(p);return `${a[0]} kg × ${a[1]}`};
  const delta=previous?volume(latest)-volume(previous):null;
  const pct=previous&&volume(previous)>0?100*delta/volume(previous):null;
@@ -924,6 +942,16 @@ EXERCISE_GUIDES['Flat Dumbbell Chest Press']=EXERCISE_GUIDES['Flat Dumbbell Pres
 EXERCISE_GUIDES['Medium-Grip Lat Pulldown']='<strong>Grip:</strong> Overhand grip around shoulder width to moderately wider.<br><strong>Setup:</strong> Secure thigh pad; slight stable lean.<br><strong>Movement:</strong> Pull elbows down toward ribs through a comfortable full range; control the overhead stretch.<br><strong>Avoid:</strong> Excessive backward swinging or behind-the-neck pulling.';
 EXERCISE_GUIDES['Pec Deck Fly']='<strong>Setup:</strong> Adjust seat to align handles or arm pads near mid-chest.<br><strong>Movement:</strong> Bring arms together with a soft elbow bend; return slowly into a comfortable chest stretch.<br><strong>Avoid:</strong> Bouncing or forcing the shoulders beyond their comfortable range.';
 EXERCISE_GUIDES['Cable Triceps Pushdown']=EXERCISE_GUIDES['Triceps Pushdown'];
+// V7.5 park sessions: bars and a wall only.
+Object.assign(EXERCISE_GUIDES,{
+ "Max-Height Jump":"<strong>Where:</strong> On grass, not concrete or indoors.<br><strong>Movement:</strong> Quick dip, then jump as high as you can. Land softly on both feet with your knees bent.<br><strong>Between jumps:</strong> Reset for about 10 seconds. The pause makes each landing count more for bone.<br><strong>Log:</strong> 0 kg and the number of jumps.<br><strong>Avoid:</strong> Going straight into the next jump, or landing stiff-legged.",
+ "Chest-to-Wall Handstand (secs)":"<strong>Setup:</strong> Start in a push-up position with your feet against the wall. Walk your feet up the wall while walking your hands back towards it.<br><strong>Hold:</strong> Arms locked, push the ground away, squeeze your glutes and keep your body in a straight line.<br><strong>Build up:</strong> Start with your hands further from the wall and your feet lower. Move closer as it gets easier.<br><strong>Getting out:</strong> Walk your hands out and your feet down. Practise this before your first hold.<br><strong>Log:</strong> 0 kg and the seconds held.<br><strong>Avoid:</strong> Holding until your arms give way.",
+ "Pull-Up":"<strong>Grip:</strong> Overhand, just outside shoulder width.<br><strong>Movement:</strong> Start from straight arms, pull until your chin clears the bar, then lower under control back to straight arms.<br><strong>Effort:</strong> Stop each set 2–3 reps before failure.<br><strong>Tip:</strong> Alternate sets with dips to save time.<br><strong>Log:</strong> 0 kg, or the backpack weight if you add one.<br><strong>Avoid:</strong> Swinging, kipping or half reps.",
+ "Dip":"<strong>Setup:</strong> Parallel bars, arms locked, a slight forward lean.<br><strong>Movement:</strong> Lower until your upper arms are parallel to the ground, then press back up.<br><strong>Effort:</strong> Stop each set 2–3 reps before failure.<br><strong>Log:</strong> 0 kg, or the backpack weight if you add one.<br><strong>Avoid:</strong> Going deeper than parallel or bouncing at the bottom. That bottom position is where chest tendons get torn.",
+ "Bent-Arm Hang Hold (elbows 90°)":"<strong>What it is for:</strong> Heavy tendon work for your elbows and biceps.<br><strong>Setup:</strong> Use a bar just above head height. Grip it underhand, bend your elbows to 90°, then bend your knees so your arms take all your weight.<br><strong>Each set:</strong> Hold 3 seconds, then put your feet down for 3 seconds. Repeat 6 times.<br><strong>Effort:</strong> About 85–90%. Too hard: keep your toes lightly on the ground. Too easy: wear a loaded backpack.<br><strong>Tip:</strong> Alternate sets with the triceps hold. With the 60-second timer, each arm then gets over 2 minutes of rest.<br><strong>Log:</strong> 0 kg (or backpack kg) and the number of holds.",
+ "Bar Triceps Extension Hold (elbows 90°)":"<strong>What it is for:</strong> Heavy tendon work for your triceps.<br><strong>Setup:</strong> Hands shoulder-width on top of a bar at about hip height. Walk your feet back so your body is straight, like a high plank leaning on the bar.<br><strong>Each set:</strong> Bend only your elbows so your forehead moves towards the bar, until your elbows are at 90°. Hold 3 seconds, then press back to straight arms for 3 seconds. Repeat 6 times.<br><strong>Effort:</strong> About 85–90%. Walk your feet further back to make it harder, or closer to make it easier.<br><strong>Tip:</strong> Alternate sets with the bent-arm hang.<br><strong>Log:</strong> 0 kg and the number of holds.<br><strong>Avoid:</strong> Letting your hips sag or flaring your elbows wide.",
+ "Dead Hang (secs)":"<strong>Grip:</strong> Overhand, shoulder width.<br><strong>Hold:</strong> Arms straight and feet off the ground. Keep your shoulders slightly pulled down, not shrugged up to your ears.<br><strong>Effort:</strong> Stop about 5 seconds before your grip goes.<br><strong>Log:</strong> 0 kg and the seconds held."
+});
 for(const b of ['Incline Smith Press','Hack Squat','Romanian Deadlift']){const g=EXERCISE_GUIDES[b]||'';EXERCISE_GUIDES[b+' (top set)']='<strong>Top set:</strong> one heavy set, stopping 2–3 reps before failure. Rest 2–3 minutes after it.<br>'+g;EXERCISE_GUIDES[b+' (back-offs)']='<strong>Back-offs:</strong> cut the weight about 10–15% from your top set, then take each set to 0–2 reps from failure. Rest 2–3 minutes.<br>'+g}
 const baseRender=render;render=function(){baseRender();document.querySelectorAll('#exercises .exercise').forEach((box,i)=>{const name=(plan[$('workout').value]||[])[i]?.[0]||box.querySelector('h3')?.textContent.replace(/^\d+\.\s*/, '');const guide=EXERCISE_GUIDES[name];if(guide){const d=document.createElement('details');d.className='exercise-guide';d.innerHTML=`<summary>How to perform · ${escapeHtml(name)}</summary><p>${guide}</p>`;box.querySelector('.warmup-box')?.before(d)}})};
 const feedbackKey='max_gains_v6_feedback_opt_in';
@@ -952,11 +980,12 @@ const oldLowerB=previousDefaults['Saturday — Lower B'];
 const shippedBefore={"Monday — Push":[["Incline Smith Press",3,"6–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",3,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row (upper-back bias)",3,"8–12"],["Single-Arm Cable Lat Row",3,"10–15"],["Straight-Arm Cable Pulldown",2,"12–15"],["Reverse Pec Deck",4,"12–20"],["Preacher Curl",2,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat",4,"5–8"],["Leg Press",3,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",3,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",3,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",5,"12–20"],["Reverse Cable Fly",3,"12–20"],["Cable Biceps Curl",2,"10–15"],["Cable Triceps Pushdown",3,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift",3,"6–10"],["Hack Squat",4,"8–12"],["Lying Leg Curl",3,"10–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",3,"8–15"],["Seated Calf Raise",3,"10–20"],["Hanging Leg Raise",3,"10–20"]]};
 const v70Default={"Monday — Push":[["Incline Smith Press",3,"6–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",3,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",5,"12–20"],["Overhead Cable Triceps Extension",4,"10–15"],["Cable Triceps Pushdown",3,"10–15"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"8–12"],["Plate-Loaded Chest-Supported Row",3,"8–12"],["Single-Arm Cable Lat Row",3,"10–15"],["Straight-Arm Cable Pulldown",2,"12–15"],["Reverse Pec Deck",4,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat",4,"5–8"],["Seated Leg Curl",4,"10–15"],["Leg Press",3,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Leg Extension",3,"12–15"],["Hip Adductor Machine",3,"12–20"],["Standing Calf Raise",4,"8–15"],["Cable Crunch",3,"10–20"]],"Friday — Upper":[["Flat Dumbbell Press",3,"8–12"],["Plate-Loaded Chest-Supported Row",3,"8–12"],["Wide-Grip Lat Pulldown",3,"8–12"],["Pec Deck",2,"12–15"],["Cable Lateral Raise",5,"12–20"],["Reverse Cable Fly",3,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",4,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift",3,"6–10"],["Seated Leg Curl",4,"10–15"],["Hack Squat",4,"8–12"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",3,"12–20"],["Standing Calf Raise",5,"8–15"],["Hanging Leg Raise",3,"10–20"]]};
 const v71Default={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",2,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",5,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",6,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",3,"12–20"],["Reverse Cable Fly",4,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",4,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",4,"8–15"],["Hanging Leg Raise",2,"10–20"]]};
+const v74Default={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",2,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",5,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",6,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",4,"12–20"],["Reverse Cable Fly",4,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",4,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",4,"8–15"],["Hanging Leg Raise",2,"10–20"]]};
 const v68Default={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",2,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",5,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",6,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",3,"12–20"],["Reverse Cable Fly",4,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",4,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",4,"8–15"],["Hanging Leg Raise",2,"10–20"]]};
 const v67Default={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",3,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",5,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",3,"12–20"],["Reverse Cable Fly",4,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",3,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Seated Leg Curl",4,"10–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",4,"8–15"],["Hanging Leg Raise",2,"10–20"]]};
 const v66Default={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",3,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",4,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",3,"12–20"],["Reverse Cable Fly",4,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",3,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Lying Leg Curl",4,"10–15"],["Smith Machine Hip Thrust",4,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",3,"8–15"],["Seated Calf Raise",2,"10–20"],["Hanging Leg Raise",2,"10–20"]]};
 const v65Default={"Monday — Push":[["Incline Smith Press (top set)",1,"4–6"],["Incline Smith Press (back-offs)",3,"8–10"],["Flat Machine Chest Press",3,"8–12"],["Plate-Loaded Shoulder Press",2,"8–12"],["Cable Chest Fly",3,"10–15"],["Single-Arm Cable Lateral Raise",4,"12–20"],["Overhead Cable Triceps Extension",3,"10–15"],["Cable Triceps Pushdown",3,"10–15"],["Cable Crunch",2,"10–20"]],"Tuesday — Pull":[["Neutral-Grip Lat Pulldown",3,"6–10"],["Chest-Supported Row (upper-back bias)",3,"6–10"],["Single-Arm Cable Lat Row",3,"10–15"],["Reverse Pec Deck",4,"12–20"],["Cable Lateral Raise",3,"12–20"],["Preacher Curl",3,"8–12"],["Incline Dumbbell Curl",3,"10–15"],["Cable Hammer Curl",2,"10–15"]],"Wednesday — Legs A":[["Hack Squat (top set)",1,"5–6"],["Hack Squat (back-offs)",3,"6–8"],["Leg Press",3,"10–15"],["Smith Split Squat",2,"8–12/leg"],["Seated Leg Curl",4,"10–15"],["Leg Extension",3,"12–15"],["Standing Calf Raise",4,"8–15"],["Hip Adductor Machine",2,"12–20"]],"Friday — Upper":[["Flat Dumbbell Chest Press",3,"8–12"],["Medium-Grip Lat Pulldown",3,"8–12"],["Chest-Supported Row",3,"8–12"],["Pec Deck Fly",2,"12–15"],["Cable Lateral Raise",4,"12–20"],["Reverse Cable Fly",3,"12–20"],["Cable Biceps Curl",3,"10–15"],["Overhead Cable Triceps Extension",3,"10–15"]],"Saturday — Lower B":[["Romanian Deadlift (top set)",1,"5–6"],["Romanian Deadlift (back-offs)",3,"6–8"],["Hack Squat",3,"8–12"],["Seated Leg Curl",4,"10–15"],["Smith Machine Hip Thrust",3,"8–12"],["Hip Abduction Machine",2,"12–20"],["Standing Calf Raise",3,"8–15"],["Seated Calf Raise",3,"10–20"],["Hanging Leg Raise",3,"10–20"]]};
-const isPreviousDefault=x=>[legacyStock,previousDefaults,shippedBefore,v65Default,v66Default,v67Default,v68Default,v70Default,v71Default].some(d=>JSON.stringify(x)===JSON.stringify(d));
+const isPreviousDefault=x=>[legacyStock,previousDefaults,shippedBefore,v65Default,v66Default,v67Default,v68Default,v70Default,v71Default,v74Default].some(d=>JSON.stringify(x)===JSON.stringify(d));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let draft;
 function valid(data){
@@ -971,6 +1000,17 @@ try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(valid(saved)){
  for(const k of Object.keys(plan))delete plan[k];Object.assign(plan,clone(active));
  if(upgrade){localStorage.setItem(STORAGE,JSON.stringify(active));localStorage.setItem('max_gains_v61_programme_modified',new Date().toISOString())}
 }}catch(e){console.warn('Programme settings not loaded',e)}
+// V7.5 one-time: add the Thursday and Sunday park days to a customised programme that has no park day yet.
+// Every other day is kept exactly as it is.
+try{if(!localStorage.getItem('max_gains_park_days_v75')){
+ const parkDays=Object.keys(defaults).filter(k=>/park/i.test(k));
+ if(parkDays.length&&!Object.keys(plan).some(k=>/park/i.test(k))){
+  const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],rank=k=>{const i=DAYS.findIndex(d=>k.startsWith(d));return i<0?99:i};
+  const merged=Object.fromEntries([...Object.entries(clone(plan)),...parkDays.filter(k=>!plan[k]).map(k=>[k,clone(defaults[k])])].sort((a,b)=>rank(a[0])-rank(b[0])));
+  if(valid(merged)){for(const k of Object.keys(plan))delete plan[k];Object.assign(plan,merged);localStorage.setItem(STORAGE,JSON.stringify(merged));localStorage.setItem('max_gains_v61_programme_modified',new Date().toISOString())}
+ }
+ localStorage.setItem('max_gains_park_days_v75','1');
+}}catch(e){console.warn('Park days not added',e)}
 function refreshChoices(){
  const chosen=$('workout').value,filter=$('historyFilter').value;
  const names=Object.keys(plan),history=[...new Set(records.map(r=>r.workout))];
@@ -1015,7 +1055,7 @@ const css=document.createElement('style');css.textContent=`
 #mg6Editor .day-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#mg6Editor .day-title input{flex:1 1 200px}
 #mg6Editor .note{font-size:13px}#mg6Editor .toolbar{display:flex;flex-wrap:wrap;gap:5px}
 `;document.head.appendChild(css);
-const panel=document.createElement('section');panel.id='mg6Editor';panel.innerHTML=`<h2>Training Programme Editor · v7.4</h2><p>Customise workouts, exercise order, working sets and rep ranges. Changes affect future sessions only. Existing records are kept unchanged.</p><div id="mg6Days"></div><div class="toolbar"><button id="mg6AddDay" type="button">+ Add workout day</button><button id="mg6Save" class="primary" type="button">Save programme</button><button id="mg6Reset" class="danger" type="button">Restore original programme</button></div><p id="mg6Message" class="note" role="status">Programme changes save locally and sync privately when signed in. Export backups regularly.</p>`;
+const panel=document.createElement('section');panel.id='mg6Editor';panel.innerHTML=`<h2>Training Programme Editor · v7.5</h2><p>Customise workouts, exercise order, working sets and rep ranges. Changes affect future sessions only. Existing records are kept unchanged.</p><div id="mg6Days"></div><div class="toolbar"><button id="mg6AddDay" type="button">+ Add workout day</button><button id="mg6Save" class="primary" type="button">Save programme</button><button id="mg6Reset" class="danger" type="button">Restore original programme</button></div><p id="mg6Message" class="note" role="status">Programme changes save locally and sync privately when signed in. Export backups regularly.</p>`;
 // Existing Settings tab if present, otherwise create a separate settings-like panel on the page.
 const settings=document.querySelector('#view-settings')||document.querySelector('[data-settings-panel]');
 if(settings)settings.appendChild(panel);else{
@@ -1043,12 +1083,12 @@ function action(b){const attr=[...b.attributes].find(a=>a.name.startsWith('data-
 }
 panel.querySelector('#mg6AddDay').onclick=()=>{if(Object.keys(draft).length>=14)return alert('Maximum 14 workout days');let name='New workout';let i=2;while(Object.hasOwn(draft,name))name='New workout '+i++;draft[name]=[];draw()};
 panel.querySelector('#mg6Save').onclick=async()=>{if(!valid(draft))return alert('Check the programme: each day needs a unique name; exercises need names, 1–12 sets and a rep range. Maximum 14 days and 30 exercises per day.');try{localStorage.setItem(STORAGE,JSON.stringify(draft));for(const k of Object.keys(plan))delete plan[k];Object.assign(plan,clone(draft));refreshChoices();localStorage.setItem('max_gains_v61_programme_modified',new Date().toISOString());panel.querySelector('#mg6Message').textContent='✓ Programme saved locally; cloud pending.';if(typeof saveNotice==='function')saveNotice('✓ Training programme saved');if(currentUser){const ok=await uploadState('programme',{days:clone(draft)});panel.querySelector('#mg6Message').textContent=ok?'✓ Programme saved locally and backed up to cloud.':'✓ Programme saved locally; cloud backup pending. Retry in Settings.'}}catch(e){alert('Could not save programme: '+e.message)}};
-panel.querySelector('#mg6Reset').onclick=()=>{if(!confirm('Restore the original five-day programme? Your logged workouts will not be deleted.'))return;draft=clone(defaults);draw();panel.querySelector('#mg6Save').click()};
+panel.querySelector('#mg6Reset').onclick=()=>{if(!confirm('Restore the original programme (5 gym days + Thursday and Sunday park sessions)? Your logged workouts will not be deleted.'))return;draft=clone(defaults);draw();panel.querySelector('#mg6Save').click()};
 window.maxGainsApplyCloudProgramme=(days,cloudDate)=>{if(!valid(days))return;const localTime=localStorage.getItem('max_gains_v61_programme_modified')||'';if(localTime&&localTime>=cloudDate)return;
  const upgrade=isPreviousDefault(days),active=upgrade?defaults:days;
  localStorage.setItem(STORAGE,JSON.stringify(active));
  if(upgrade)localStorage.setItem('max_gains_v61_programme_modified',new Date().toISOString());
- for(const k of Object.keys(plan))delete plan[k];Object.assign(plan,clone(active));draft=clone(active);draw();refreshChoices();panel.querySelector('#mg6Message').textContent=upgrade?'✓ Previous default upgraded to the improved five-day programme. Sync local history & settings to back it up.':'✓ Training programme restored from cloud.';};draft=clone(plan);draw();refreshChoices();
+ for(const k of Object.keys(plan))delete plan[k];Object.assign(plan,clone(active));draft=clone(active);draw();refreshChoices();panel.querySelector('#mg6Message').textContent=upgrade?'✓ Previous default upgraded to the latest programme (now with Thursday and Sunday park sessions). Sync local history & settings to back it up.':'✓ Training programme restored from cloud.';};draft=clone(plan);draw();refreshChoices();
 })();
 
 
@@ -1060,7 +1100,40 @@ const aliases=EXERCISE_ALIASES;
 const fmt=v=>Number(v).toLocaleString(undefined,{maximumFractionDigits:2});
 function pastExercise(name,workout,date){return lastExerciseFor(name,workout,date)}
 function rangeBounds(range){const m=String(range).match(/(\d+)\s*[-–—]\s*(\d+)/);return m?[Number(m[1]),Number(m[2])]:null}
+// V7.5 park sessions: bodyweight reps build up, tendon holds stay fixed, jumps stop at 10 a set.
+function parkSuggestion(name,workout,date,n,range){
+ const found=pastExercise(name,workout,date),b=rangeBounds(range);
+ const sets=found?(found.exercise.sets||[]).filter(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0).slice(0,n):[];
+ const secs=/\(secs\)/i.test(name),hold=/\bhold\b/i.test(name),jump=/jump/i.test(name);
+ const unit=secs?' s':hold?' holds':jump?' jumps':' reps';
+ const shown=a=>(Number(a[0])>0?`${fmt(a[0])}kg × `:'')+a[1]+unit;
+ const top=b?b[1]:null,low=b?b[0]:null,allDone=sets.length>=n;
+ const firstShort=top==null?-1:sets.findIndex(a=>Number(a[1])<top);
+ let label,rule;
+ if(hold){
+  label='Next · 6 holds a set at 85–90%';
+  rule='Same again: 6 holds of 3 seconds per set at about 85–90% effort. Too hard: take some weight through your feet. Too easy: make the position harder or wear a loaded backpack.';
+ }else if(!sets.length){
+  if(jump){label='Next · Start with '+(low||5)+' a set';rule=`Start with ${low||5} jumps per set, resetting for about 10 seconds between jumps.`}
+  else if(secs){label='Next · Find your time';rule=`Hold for as long as you can with good form, stopping a few seconds early. Aim for ${range}.`}
+  else{label='Next · Find your reps';rule='Do as many clean reps as you can while stopping 2–3 before failure. That is your starting point.'}
+ }else if(!allDone){
+  label=`Next · Do all ${n} sets`;rule=`Do all ${n} sets before adding more.`;
+ }else if(firstShort===-1){
+  if(jump){label=`Next · Stay at ${top} a set`;rule=`All sets reached ${top} jumps. Stay here: more jumps add very little for bone.`}
+  else if(secs){label='Next · Make it harder';rule=/handstand/i.test(name)?`All sets reached ${top} seconds. Keep the time and move your hands a little closer to the wall.`:`All sets reached ${top} seconds, well past the 30-second goal. Keep it there.`}
+  else{label='Next · Slow the lowering';rule=`All sets reached ${top} reps. Keep the reps and take 3 seconds to lower each one. When that is easy, add a loaded backpack.`}
+ }else{
+  const i=firstShort;
+  if(jump){label=`Next · +1 jump on set ${i+1}`;rule=`Add 1 jump to set ${i+1}, keeping every landing soft and controlled.`}
+  else if(secs){label=`Next · +5 s on set ${i+1}`;rule=`Add about 5 seconds to set ${i+1}, stopping before your form or grip goes.`}
+  else{label=`Next · +1 rep on set ${i+1}`;rule=`Add 1 rep to set ${i+1}, still stopping 2–3 reps before failure.`}
+ }
+ const prev=sets.length?`<div class="prog-last">${escapeHtml(`Previous (${found.date}${found.workout!==workout?' · '+found.workout:''}): ${sets.map(shown).join(' · ')}`)}</div>`:'';
+ return `<strong>Next session · park</strong>${prev}<div class="prog-rule" data-label="${escapeHtml(label)}">${escapeHtml(rule)}</div>`;
+}
 function buildSuggestion(name,workout,date,n,range){
+ if(/park/i.test(workout||''))return parkSuggestion(name,workout,date,n,range);
  const found=pastExercise(name,workout,date),bounds=rangeBounds(range);
  const line=(txt,cls)=>`<div class="${cls}">${escapeHtml(txt)}</div>`;
  if(!found)return `<strong>Next-session progression · 1–2 RIR</strong>`+
@@ -1166,6 +1239,7 @@ if(!pane||!list)return;
 const opened=new Map();
 const detailsKey=(kind,i)=>kind+':'+document.getElementById('workout').value+':'+i;
 function labelForTarget(card){
+ const custom=card.querySelector('.prog-rule')?.dataset?.label;if(custom)return custom;
  const rule=(card.querySelector('.prog-rule')?.textContent||'').trim();
  const m=rule.match(/Try \+1 controlled rep on set (\d+)/i);
  if(m)return 'Next · +1 rep on set '+m[1];
@@ -1397,6 +1471,9 @@ renderProgress=function(){_renderProgressV7();try{renderStrength();renderBody()}
  const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:null};
  function restFor(name,range){
   const m=String(range||'').match(/(\d+)/),low=m?+m[1]:10,n=name.toLowerCase();
+  // V7.5 park: alternate the two tendon holds (60 s each way) and the pull-ups with the dips.
+  if(/\bhold\b|jump|handstand|dead hang/.test(n))return 60;
+  if(/^(pull-up|dip)$/.test(n))return 120;
   if(/\(top set\)/.test(n)||low<=6)return 180;
   if(/press|squat|row|pulldown|deadlift|thrust|split|pull-?up/.test(n)&&!/fly|pec deck|lateral|reverse/.test(n))return 150;
   return 90;
@@ -1459,7 +1536,7 @@ renderProgress=function(){_renderProgressV7();try{renderStrength();renderBody()}
  }
 
  const ALT={Chest:['Incline Dumbbell Press','Flat Machine Chest Press','Smith Machine Bench Press','Cable Chest Fly','Pec Deck Fly'],Back:['Neutral-Grip Lat Pulldown','Chest-Supported Row','Seated Cable Row','Machine Row','Single-Arm Cable Lat Row'],Shoulders:['Plate-Loaded Shoulder Press','Dumbbell Shoulder Press','Dumbbell Lateral Raise','Cable Lateral Raise','Reverse Pec Deck'],Quads:['Hack Squat','Leg Press','Smith Machine Squat','Leg Extension','Goblet Squat'],Hamstrings:['Seated Leg Curl','Lying Leg Curl','Dumbbell Romanian Deadlift'],Glutes:['Smith Machine Hip Thrust','Glute Bridge','Cable Pull-Through'],Biceps:['Preacher Curl','Incline Dumbbell Curl','Cable Biceps Curl','Cable Hammer Curl','Dumbbell Curl'],Triceps:['Overhead Cable Triceps Extension','Cable Triceps Pushdown','Skull Crusher','Dip Machine'],Calves:['Standing Calf Raise','Seated Calf Raise','Leg Press Calf Raise'],Core:['Cable Crunch','Hanging Leg Raise','Ab Machine Crunch'],Adductors:['Hip Adductor Machine'],Abductors:['Hip Abduction Machine','Cable Hip Abduction']};
- function altsFor(box){const {name}=boxInfo(box),p=muscleAssignments(name).primary,here=new Set($$('#exercises .exercise').map(b=>baseOf(boxInfo(b).name)));return (ALT[p]||[]).filter(a=>!here.has(a)&&a!==baseOf(name))}
+ function altsFor(box){if(/park/i.test($('workout')?.value||''))return [];const {name}=boxInfo(box),p=muscleAssignments(name).primary,here=new Set($$('#exercises .exercise').map(b=>baseOf(boxInfo(b).name)));return (ALT[p]||[]).filter(a=>!here.has(a)&&a!==baseOf(name))}
  function swapTo(box,newName){
   const h3=box.querySelector('h3'),prefix=(h3.textContent.match(/^\d+\.\s*/)||[''])[0];
   h3.textContent=prefix+newName;
@@ -1480,9 +1557,20 @@ renderProgress=function(){_renderProgressV7();try{renderStrength();renderBody()}
  }
  // move bodyweight to the bottom, next to Save
  (()=>{const w=document.getElementById('bodyweight')?.parentElement,sb=document.querySelector('.mg-savebar');if(w&&sb){w.className='mg-bw';sb.before(w)}})();
+ // V7.5 park: label the columns for bodyweight, seconds and hold counts.
+ function parkDecorate(){
+  if(!/park/i.test($('workout')?.value||''))return;
+  $$('#exercises .exercise').forEach(box=>{
+   const {name}=boxInfo(box),head=box.querySelector('.sethead');
+   const what=/\(secs\)/i.test(name)?'Secs':/\bhold\b/i.test(name)?'Holds':/jump/i.test(name)?'Jumps':'Reps';
+   if(head&&head.children.length>=3){head.children[1].textContent='+kg';head.children[2].textContent=what}
+   const pres=box.querySelector('.prescription');if(pres){pres.classList.toggle('mg-unit',what==='Secs'||what==='Holds');pres.classList.toggle('mg-jumps',what==='Jumps')}
+   rowsOf(box).forEach(row=>{const [k,r]=inputsOf(row);if(k&&k.placeholder==='kg')k.placeholder='0';if(r&&r.placeholder==='reps')r.placeholder=what.toLowerCase()});
+  });
+ }
  const r0=render;
- render=function(){r0();enhance();fillBodyweight()};
- enhance();fillBodyweight();
+ render=function(){r0();enhance();parkDecorate();fillBodyweight()};
+ enhance();parkDecorate();fillBodyweight();
  // ---- status is automatic now: all sets logged = completed, otherwise partial
  document.addEventListener('click',e=>{
   if(!e.target.closest('#save'))return;
@@ -1492,7 +1580,10 @@ renderProgress=function(){_renderProgressV7();try{renderStrength();renderBody()}
  },true);
  // ---- delegated events
  const host=document.getElementById('exercises');
- host.addEventListener('input',e=>{const row=e.target.closest('.setrow');if(row&&!row.classList.contains('warmup-row'))markDone(row)});
+ host.addEventListener('input',e=>{const row=e.target.closest('.setrow');if(!row||row.classList.contains('warmup-row'))return;
+  // V7.5 park: bodyweight sets need no weight typed, so 0 kg fills in when the reps go in.
+  if(/park/i.test($('workout')?.value||'')&&e.target.matches('input[data-k="1"]')&&e.target.value!==''){const [k]=inputsOf(row);if(k&&k.value===''){setVal(k,'0');return}}
+  markDone(row)});
  host.addEventListener('change',e=>{
   const t=e.target;if(!t.matches||!t.matches('input[data-k="1"]')||!(Number(t.value)>0))return;
   const box=t.closest('.exercise'),{name,range}=boxInfo(box);
