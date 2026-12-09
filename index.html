@@ -317,7 +317,7 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 .mg-vol-track .band{position:absolute;left:41.66%;width:41.66%;top:0;bottom:0;background:#1d3a2c}
 .mg-vol-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
 .mg-vol-track .fill.low{background:#f0b35a}.mg-vol-track .fill.ok{background:var(--good)}.mg-vol-track .fill.high{background:#ff7a7a}
-</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V7.5</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
+</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V7.6</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
 <nav class="nav" aria-label="Journal sections"><button class="active" data-tab="training">Train</button><button data-tab="history">History</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav><div class="view" id="view-training">
 <section class="card"><div class="row"><div><h2 style="margin:0">Training journal</h2><div class="sub" id="weekLabel">Week 1 · Baseline</div></div><span class="pill">Active</span></div>
 <div class="grid training-selectors"><div class="wide"><label for="workout">Workout</label><select id="workout"></select></div>
@@ -411,8 +411,12 @@ const EXERCISE_ALIASES={
 function lastExerciseFor(name,workout,date){
  const all=records.filter(r=>r.date<date&&!['rest','missed'].includes(r.status)&&!isDeletedTest(r)).sort((a,b)=>b.date.localeCompare(a.date));
  const forms=[name,...(EXERCISE_ALIASES[name]||[])];
+ // The same exercise with the same rep range on another day counts as the same slot, so the newest numbers win
+ // (e.g. Saturday's seated leg curl feeds Wednesday's). Different ranges (hack squat top set vs Saturday) stay separate.
+ const rangeOf=(w,n)=>(plan[w]||[]).find(x=>x[0]===n)?.[2];const myRange=rangeOf(workout,name);
+ const sameSlot=(r,form)=>r.workout===workout||(form===name&&myRange!=null&&rangeOf(r.workout,name)===myRange);
  for(const scope of [true,false])for(const form of forms)for(const r of all){
-  if(scope&&r.workout!==workout)continue;
+  if(scope&&!sameSlot(r,form))continue;
   const ex=(r.exercises||[]).find(e=>e.name===form&&(e.sets||[]).some(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0));
   if(ex)return{exercise:{...ex,sets:(ex.sets||[]).filter(a=>a[0]!==''&&a[1]!==''&&Number(a[1])>0)},date:r.date,workout:r.workout,form,similar:form!==name};
  }
@@ -1151,8 +1155,8 @@ function buildSuggestion(name,workout,date,n,range){
   const toIncrease=suggested.findIndex(a=>a[1]>=low&&a[1]<high);
   if(below!==-1){
    message=`Set ${below+1} fell below ${low} reps. Use adequate rest; if still below range at 1–2 RIR, slightly lower the load for that set.`;
-  }else if(sets.length>=n&&suggested.every(a=>a[1]>=high)&&same){
-   message=`All ${n} sets reached ${high}+ reps at the recorded load. If form and 1–2 RIR were consistent, increase by the smallest available weight increment and work back up through ${range}.`;
+  }else if(suggested.every(a=>a[1]>=high)&&same){
+   message=`All ${sets.length} sets reached ${high}+ reps at the recorded load. If form and 1–2 RIR were consistent, increase by the smallest available weight increment and work back up through ${range}.`;
   }else if(toIncrease!==-1){
    suggested[toIncrease][1]+=1;
    message=`Try +1 controlled rep on set ${toIncrease+1} at the same weight, keeping 1–2 RIR.`;
