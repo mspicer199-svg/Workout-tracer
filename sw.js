@@ -1,5 +1,5 @@
 // MAX GAINS service worker: opens offline, always prefers the newest files when online.
-const CACHE = 'max-gains-v14';
+const CACHE = 'max-gains-v15';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './max-gains-logo.png?v=2'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
 
