@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MAX FLEX">
+<title>MAX FLEX — Nightly Flexibility</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="flex-192.png">
+<link rel="apple-touch-icon" href="flex-192.png">
+<style>
+:root{--bg:#090b0f;--surface:#11161e;--surface2:#161d27;--line:#263244;--text:#e8eef7;--muted:#93a1b5;--accent:#20c67a;--accent2:#7fe0b4;--blue:#398bff;--warn:#ffb86b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header img{width:46px;height:46px;border-radius:12px}
+header h1{margin:0;font-size:22px;letter-spacing:.02em}
+header .ver{font-size:11px;color:var(--accent);margin-left:6px;vertical-align:middle;letter-spacing:.05em}
+header p{margin:0;color:var(--muted);font-size:13px}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.card h2{margin:0 0 6px;font-size:17px}
+.card h3{margin:14px 0 6px;font-size:15px}
+.muted{color:var(--muted);font-size:14px}
+.today{display:flex;gap:12px;align-items:flex-start}
+.today .badge{flex:none;background:#123828;color:var(--accent2);border:1px solid #23573f;border-radius:10px;padding:6px 10px;font-weight:750;font-size:13px}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{border-top:1px solid var(--line);padding:10px 0}
+.list li:first-child{border-top:0}
+.list .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.list .name{font-weight:650}
+.list .time{color:var(--accent2);font-size:13px;white-space:nowrap}
+.list .for{color:var(--muted);font-size:13px}
+.list .tag{font-size:11px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:#9fc3ff;margin-left:6px}
+details summary{cursor:pointer;color:#a7c9ff;font-size:13px;margin-top:4px}
+details p{margin:6px 0 0;color:#c9d4e3;font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-weight:750;font-size:17px;background:var(--accent);color:#04160d;margin-top:14px;cursor:pointer}
+.btn.secondary{background:#1b2533;color:var(--text);border:1px solid var(--line);font-weight:650;font-size:15px;padding:12px}
+.btn:active{filter:brightness(.92)}
+.done{color:var(--accent2);font-weight:650;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{color:var(--muted);font-size:12px}
+.grid28{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin-top:10px}
+.grid28 i{aspect-ratio:1;border-radius:4px;background:#1b2433;border:1px solid #243147}
+.grid28 i.on{background:var(--accent);border-color:var(--accent)}
+.grid28 i.today{outline:2px solid var(--blue);outline-offset:1px}
+.form{display:grid;grid-template-columns:1fr 110px;gap:8px 10px;align-items:center;margin-top:8px}
+.form label{font-size:14px}
+.form label small{display:block;color:var(--muted);font-size:12px}
+.form input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;text-align:center}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.up{color:var(--accent2)}.down{color:#ff8f8f}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.toggle:first-of-type{border-top:0}
+.toggle input{width:22px;height:22px;accent-color:var(--accent)}
+.seg{display:flex;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-size:14px}
+.seg button.on{background:#123828;border-color:#23573f;color:var(--accent2);font-weight:700}
+.why p,.why li{font-size:15px;color:#d5deea}
+.why ul{padding-left:18px;margin:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1118;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border:0;padding:12px 4px 14px;color:var(--muted);font-size:14px;font-weight:650}
+nav button.on{color:var(--text);box-shadow:inset 0 2px 0 var(--accent)}
+[hidden]{display:none!important}
+/* player */
+#player{position:fixed;inset:0;background:#070a0e;z-index:20;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+#player .top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
+#player .x{background:#1b2533;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+#player .bar{height:6px;background:#1b2433;border-radius:99px;overflow:hidden;margin:12px 0 0}
+#player .bar i{display:block;height:100%;background:var(--accent);width:0}
+#player .main{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+#pPhase{font-size:14px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}
+#pPhase.hold{color:var(--accent2)}
+#pName{font-size:28px;font-weight:800;margin:8px 0 2px;line-height:1.15}
+#pSide{font-size:19px;color:#a7c9ff;font-weight:650;min-height:26px}
+#pTime{font-size:92px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0 4px}
+#pHow{font-size:15px;color:#c9d4e3;max-width:460px;margin:0 auto}
+#pNext{color:var(--muted);font-size:14px;margin-top:14px}
+#player .ctrls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
+#player .ctrls button{border:1px solid var(--line);background:#1b2533;border-radius:14px;padding:16px 6px;font-size:16px;font-weight:700}
+#player .ctrls button.main{background:var(--accent);color:#04160d;border-color:var(--accent)}
+#finish{text-align:center}
+#finish h2{font-size:28px;margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><img src="flex-192.png" alt=""><div><h1>MAX FLEX <span class="ver" id="ver"></span></h1><p>Nightly flexibility · runs alongside MAX GAINS</p></div></header>
+
+ <section id="view-tonight">
+  <div class="card today"><div class="badge" id="todayBadge">Push</div><div><h2 id="todayTitle">Tonight's routine</h2><div class="muted" id="todaySource"></div></div></div>
+  <div class="card">
+   <div class="row" style="display:flex;justify-content:space-between;align-items:baseline"><h2>Tonight</h2><span class="muted" id="totalTime"></span></div>
+   <ul class="list" id="routine"></ul>
+   <div class="done" id="doneTonight" hidden></div>
+   <button class="btn" id="startBtn" type="button">Start tonight's routine</button>
+   <p class="muted" style="margin:10px 2px 0">Stretch to a strong but bearable pull, about 7 out of 10. Breathe slowly and let each breath out take you a little deeper. Never bounce, and stop at any sharp pain, pins and needles or numbness.</p>
+  </div>
+ </section>
+
+ <section id="view-progress" hidden>
+  <div class="card"><h2>Consistency</h2>
+   <div class="stats"><div class="stat"><b id="sStreak">0</b><span>night streak</span></div><div class="stat"><b id="sWeek">0/7</b><span>last 7 nights</span></div><div class="stat"><b id="sTotal">0</b><span>nights in total</span></div></div>
+   <div class="grid28" id="grid28" aria-label="Last 28 nights"></div>
+   <p class="muted" style="margin:8px 0 0">Last 28 nights, oldest first. Green means done.</p>
+  </div>
+  <div class="card"><h2>Flexibility tests</h2>
+   <p class="muted" id="testDue" style="margin:0">Test once every 4 weeks, warmed up, before that night's routine.</p>
+   <div class="form" id="testForm"></div>
+   <button class="btn secondary" id="saveTest" type="button">Save today's test</button>
+   <div id="testHistory"></div>
+  </div>
+ </section>
+
+ <section id="view-why" class="why" hidden>
+  <div class="card"><h2>Will it get in the way of MAX GAINS?</h2>
+   <p>No. Stretching away from your lifting does not cost you strength or size, and doing it at night keeps it well away from your morning sessions. Long stretch holds only blunt strength for a short while straight afterwards, which is why this app runs at bedtime and not before training.</p></div>
+  <div class="card"><h2>What it gives you</h2>
+   <ul><li><b>More range:</b> deeper squats, arms straight overhead, and progress towards front and side splits.</li>
+   <li><b>Better positions in your lifts:</b> deep hack squats, RDLs and overhead extensions all need range.</li>
+   <li><b>Free movement for calisthenics and boxing:</b> kicks, deep stances and handstand positions.</li></ul>
+   <p>What it won't do: build muscle (that takes far longer holds than a nightly routine) or stop soreness. MAX GAINS does the size and strength.</p></div>
+  <div class="card"><h2>How it gets maximum results</h2>
+   <ul><li><b>Every night.</b> Doing it often matters more than any single session. Aim for at least 5 nights a week.</li>
+   <li><b>Static holds of 30–60 seconds</b> at a strong pull. Over months, steady holds beat bouncing or contract-relax tricks for lasting range.</li>
+   <li><b>At least 5 minutes a week per area.</b> One minute a night on each area gives you 7.</li>
+   <li><b>Tied to your training.</b> The core stretches every night cover your splits, deep squat, shoulders and wrists. Two extras match what you trained that day in MAX GAINS.</li>
+   <li><b>Long holds option.</b> Once 60 seconds feels easy, switch to long holds in Settings for more time in the stretch.</li>
+   <li><b>Test every 4 weeks</b> so you can see the changes. Expect weeks to start and months for the splits.</li></ul></div>
+ </section>
+
+ <section id="view-settings" hidden>
+  <div class="card"><h2>Cues</h2>
+   <label class="toggle"><span>Voice cues<br><small class="muted">Says each stretch and when to switch sides, so you can keep your eyes closed.</small></span><input type="checkbox" id="optVoice"></label>
+   <label class="toggle"><span>Beeps</span><input type="checkbox" id="optBeep"></label>
+  </div>
+  <div class="card"><h2>Hold length</h2>
+   <p class="muted" style="margin:0">Standard is 60 seconds on the main stretches. Long is 90.</p>
+   <div class="seg" style="margin-top:10px"><button type="button" data-hold="std">Standard</button><button type="button" data-hold="long">Long</button></div>
+  </div>
+  <div class="card"><h2>Your data</h2>
+   <p class="muted" style="margin:0">Saved on this phone. Make a backup now and then.</p>
+   <button class="btn secondary" id="exportBtn" type="button">Download a backup</button>
+   <button class="btn secondary" id="importBtn" type="button">Restore from a backup</button>
+   <input type="file" id="importFile" accept="application/json,.json" hidden>
+   <button class="btn secondary" id="resetBtn" type="button" style="color:#ffb0a8">Clear all MAX FLEX data</button>
+  </div>
+  <div class="card"><h2>Add to your home screen</h2>
+   <p class="muted" style="margin:0">iPhone: Share, then Add to Home Screen. Android: the ⋮ menu, then Install app. <a href="../" style="color:#a7c9ff">Open MAX GAINS</a></p>
+  </div>
+ </section>
+</div>
+
+<nav><button type="button" data-view="tonight" class="on">Tonight</button><button type="button" data-view="progress">Progress</button><button type="button" data-view="why">Why</button><button type="button" data-view="settings">Settings</button></nav>
+
+<div id="player" hidden>
+ <div class="top"><span id="pCount"></span><button class="x" id="pEnd" type="button">End</button></div>
+ <div class="bar"><i id="pBar"></i></div>
+ <div class="main" id="pMain">
+  <div id="pPhase">Get into position</div>
+  <div id="pName"></div>
+  <div id="pSide"></div>
+  <div id="pTime">0:00</div>
+  <div id="pHow"></div>
+  <div id="pNext"></div>
+ </div>
+ <div class="main" id="finish" hidden>
+  <h2 id="fTitle">Done</h2>
+  <p class="muted" id="fText"></p>
+  <button class="btn" id="fLog" type="button" hidden>Log tonight anyway</button>
+  <button class="btn secondary" id="fClose" type="button">Close</button>
+ </div>
+ <div class="ctrls" id="pCtrls"><button type="button" id="pBack">Back</button><button type="button" class="main" id="pPause">Pause</button><button type="button" id="pSkip">Skip</button></div>
+</div>
+
+<script>
+'use strict';
+const VERSION='V1.0';
+const KEY='max_flex_v1';
+document.getElementById('ver').textContent=VERSION;
+const $=id=>document.getElementById(id);
+
+// ---------- stretches ----------
+// base = seconds per hold at the standard length; sides = one hold for each side.
+const S={
+ deepSquat:{name:'Deep Squat Hold',for:'Ankles and hips: deep squats',base:60,how:'Feet about shoulder width, toes turned out a little. Sink as low as you can with your heels down, chest up and knees pushed out over your toes. Hold a door frame if you need balance.'},
+ couch:{name:'Couch Stretch',for:'Hip flexors and quads: front splits and kicks',base:60,sides:['Left leg back','Right leg back'],how:'Kneel with your back to the sofa or bed, a cushion under your knee. Slide one knee back into the corner so that shin runs up the sofa, and step the other foot forward. Squeeze your glute, tuck your hips under and lift your chest.'},
+ halfSplit:{name:'Half Split',for:'Hamstrings: front splits and toe touches',base:60,sides:['Left leg straight','Right leg straight'],how:'Kneel on one knee and straighten the other leg out in front, heel down and toes up. Keep your back flat and hinge your hips forward until you feel the back of the straight leg.'},
+ frog:{name:'Frog Stretch',for:'Inner thighs: side splits',base:60,how:'On your forearms and knees, slide your knees out wide with your ankles in line with your knees. Slowly rock your hips back until you feel your inner thighs, keeping your back flat.'},
+ prayer:{name:'Prayer Stretch',for:'Lats and shoulders: arms straight overhead',base:60,how:'Kneel facing the sofa or bed with your elbows on the edge, palms together and hands behind your head. Sit your hips back and let your chest sink towards the floor.'},
+ wristFlex:{name:'Wrist Flexor Stretch',for:'Front of the forearms: after heavy forearm work',base:30,how:'On your knees, put your palms flat on the floor with your fingers pointing back towards your knees, arms straight. Lean back gently until you feel the front of your forearms.'},
+ wristExt:{name:'Wrist Extensor Stretch',for:'Top of the forearms',base:30,how:'Same position, but with the backs of your hands on the floor and your fingers pointing towards your knees. Lean back gently.'},
+ doorway:{name:'Doorway Chest Stretch',for:'Chest and front of the shoulder',base:45,sides:['Left arm','Right arm'],how:'Forearm flat on a door frame, elbow at shoulder height. Step through with the same-side foot and turn away until you feel your chest. Keep your shoulder down.'},
+ ohTriceps:{name:'Overhead Triceps Stretch',for:'Triceps',base:30,sides:['Left arm','Right arm'],how:'Raise one arm and bend the elbow so your hand drops behind your head. Use the other hand to gently ease the elbow back. Keep your ribs down.'},
+ sideLat:{name:'Side Lat Stretch',for:'Lats',base:45,sides:['Left side','Right side'],how:'Hold a door frame at head height with both hands. Sit your hips back and out to the side until the side of your back opens up.'},
+ bicepsWall:{name:'Biceps Wall Stretch',for:'Biceps and front of the shoulder',base:30,sides:['Left arm','Right arm'],how:'Palm flat on a wall behind you at shoulder height, arm straight, thumb up. Slowly turn your body away until you feel the front of the arm. Keep it gentle.'},
+ calfWall:{name:'Calf Wall Stretch',for:'Calves and ankles: deep squats',base:45,sides:['Left leg back','Right leg back'],how:'Hands on a wall, one leg back with the knee straight and the heel down. Lean in until you feel the calf. For the last 15 seconds, bend the back knee slightly to reach lower down.'},
+ figure4:{name:'Figure-Four Glute Stretch',for:'Glutes and outer hip: kicks and deep squats',base:45,sides:['Left ankle across','Right ankle across'],how:'Lie on your back, cross one ankle over the other knee, and pull the bottom leg in towards your chest until you feel the glute of the crossed leg. A good way to finish before bed.'}
+};
+const CORE=['deepSquat','couch','halfSplit','frog','prayer','wristFlex','wristExt'];
+const EXTRAS={push:['doorway','ohTriceps'],pull:['sideLat','bicepsWall'],legs:['calfWall','figure4'],upper:['doorway','sideLat'],park:['doorway','figure4'],rest:['doorway','figure4']};
+// Standing stretches first, then the floor, finishing lying down.
+const ORDER=['deepSquat','doorway','sideLat','ohTriceps','bicepsWall','calfWall','couch','halfSplit','frog','prayer','wristFlex','wristExt','figure4'];
+const TYPE_LABEL={push:'Push',pull:'Pull',legs:'Legs',upper:'Upper',park:'Park practice',rest:'Rest day'};
+const EXTRA_LABEL={push:'chest and triceps',pull:'lats and biceps',legs:'calves and glutes',upper:'chest and lats',park:'chest and glutes',rest:'chest and glutes'};
+
+// ---------- data ----------
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ d=d&&typeof d==='object'?d:{};d.nights=d.nights&&typeof d.nights==='object'?d.nights:{};d.tests=Array.isArray(d.tests)?d.tests:[];
+ d.settings=Object.assign({voice:true,beep:true,long:false},d.settings||{});return d}
+let data=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+
+// A night runs until 4 am, so stretching just after midnight still counts for that day's training.
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function nightDate(d=new Date()){const x=new Date(d);if(x.getHours()<4)x.setDate(x.getDate()-1);return ymd(x)}
+function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+// ---------- today's training from MAX GAINS ----------
+function typeOf(name){name=String(name||'');if(/park/i.test(name))return 'park';if(/push/i.test(name))return 'push';if(/pull/i.test(name))return 'pull';if(/upper/i.test(name))return 'upper';if(/leg|lower/i.test(name))return 'legs';return null}
+function todaysTraining(){
+ const date=nightDate(),wd=WEEKDAYS[new Date(date+'T12:00:00').getDay()];
+ try{
+  const recs=JSON.parse(localStorage.getItem('mitchell_training_journal_v1')||'[]').filter(r=>r&&r.date===date);
+  const done=recs.filter(r=>!['missed','rest'].includes(r.status)&&typeOf(r.workout)).pop();
+  if(done)return {type:typeOf(done.workout),name:done.workout,source:'logged'};
+  if(recs.some(r=>['missed','rest'].includes(r.status)))return {type:'rest',name:'Rest day',source:'logged'};
+ }catch(e){}
+ try{
+  const prog=JSON.parse(localStorage.getItem('max_gains_training_programme_v6')||'null');
+  if(prog&&typeof prog==='object'){const k=Object.keys(prog).find(k=>k.startsWith(wd));if(k&&typeOf(k))return {type:typeOf(k),name:k,source:'plan'}}
+ }catch(e){}
+ const D={Monday:['push','Monday — Push'],Tuesday:['pull','Tuesday — Pull'],Wednesday:['legs','Wednesday — Legs A'],Thursday:['park','Thursday — Park'],Friday:['upper','Friday — Upper'],Saturday:['legs','Saturday — Lower B'],Sunday:['park','Sunday — Park']};
+ return {type:D[wd][0],name:D[wd][1],source:'plan'};
+}
+
+// ---------- routine ----------
+const secsFor=s=>data.settings.long?Math.round(s.base*1.5/5)*5:s.base;
+function routineIds(type){const want=new Set([...CORE,...(EXTRAS[type]||EXTRAS.rest)]);return ORDER.filter(id=>want.has(id))}
+function buildSteps(type){
+ const steps=[];
+ for(const id of routineIds(type)){const s=S[id],secs=secsFor(s);
+  if(s.sides)s.sides.forEach((side,i)=>steps.push({id,name:s.name,side,secs,how:s.how,second:i>0}));
+  else steps.push({id,name:s.name,side:'',secs,how:s.how,second:false});
+ }
+ return steps;
+}
+const READY=8,SWITCH=5;
+function totalSecs(steps){return steps.reduce((t,s)=>t+s.secs+(s.second?SWITCH:READY),0)}
+const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+function renderTonight(){
+ const t=todaysTraining();
+ $('todayBadge').textContent=TYPE_LABEL[t.type];
+ $('todayTitle').textContent='Tonight: core + '+EXTRA_LABEL[t.type];
+ $('todaySource').textContent=t.source==='logged'?(t.type==='rest'?'No session logged in MAX GAINS today, so tonight is a rest-day routine.':'Matched to today\'s '+t.name+' session logged in MAX GAINS.'):'Matched to your plan for today ('+t.name+'). Log the session in MAX GAINS and this follows what you actually did.';
+ const extras=new Set(EXTRAS[t.type]);
+ $('routine').innerHTML='';
+ for(const id of routineIds(t.type)){const s=S[id],secs=secsFor(s),li=document.createElement('li');
+  li.innerHTML='<div class="row"><span><span class="name"></span><span class="tag"></span></span><span class="time"></span></div><div class="for"></div><details><summary>How</summary><p></p></details>';
+  li.querySelector('.name').textContent=s.name;li.querySelector('.tag').textContent=extras.has(id)?'Today':'';
+  li.querySelector('.time').textContent=secs+' s'+(s.sides?' each side':'');li.querySelector('.for').textContent=s.for;li.querySelector('p').textContent=s.how;
+  $('routine').append(li)}
+ $('totalTime').textContent='About '+Math.round(totalSecs(buildSteps(t.type))/60)+' minutes';
+ const n=data.nights[nightDate()];
+ $('doneTonight').hidden=!n;$('doneTonight').textContent=n?'✓ Done tonight'+(n.full?'':' (part)')+'. Streak: '+streak()+' night'+(streak()===1?'':'s')+'.':'';
+ $('startBtn').textContent=n?'Do it again':'Start tonight\'s routine';
+}
+
+// ---------- progress ----------
+function streak(){let d=nightDate(),n=0;if(!data.nights[d])d=addDays(d,-1);while(data.nights[d]){n++;d=addDays(d,-1)}return n}
+const TESTS=[
+ {k:'reach',label:'Sit and reach',hint:'cm past your toes, minus if short',better:1,unit:'cm'},
+ {k:'squat',label:'Heels-down deep squat',hint:'seconds held, up to 60',better:1,unit:'s'},
+ {k:'overhead',label:'Overhead reach',hint:'on your back, cm from wrists to floor',better:-1,unit:'cm'},
+ {k:'splitL',label:'Front split, left leg forward',hint:'cm from crotch to floor',better:-1,unit:'cm'},
+ {k:'splitR',label:'Front split, right leg forward',hint:'cm from crotch to floor',better:-1,unit:'cm'},
+ {k:'middle',label:'Side split',hint:'cm from crotch to floor',better:-1,unit:'cm'}
+];
+function renderProgress(){
+ const today=nightDate();
+ $('sStreak').textContent=streak();
+ let week=0;for(let i=0;i<7;i++)if(data.nights[addDays(today,-i)])week++;
+ $('sWeek').textContent=week+'/7';$('sTotal').textContent=Object.keys(data.nights).length;
+ $('grid28').innerHTML='';for(let i=27;i>=0;i--){const d=addDays(today,-i),el=document.createElement('i');if(data.nights[d])el.className='on';if(i===0)el.classList.add('today');el.title=d;$('grid28').append(el)}
+ const form=$('testForm');if(!form.children.length)for(const t of TESTS){const l=document.createElement('label');l.htmlFor='t_'+t.k;l.textContent=t.label;const sm=document.createElement('small');sm.textContent=t.hint;l.append(sm);const inp=document.createElement('input');inp.type='number';inp.inputMode='decimal';inp.step='any';inp.id='t_'+t.k;form.append(l,inp)}
+ const tests=[...data.tests].sort((a,b)=>a.date.localeCompare(b.date)),last=tests.at(-1);
+ $('testDue').textContent=last?(addDays(last.date,28)<=today?'A test is due. Do it warmed up, before tonight\'s routine.':'Next test due '+addDays(last.date,28)+'. Test warmed up, before that night\'s routine.'):'Do your first test now, warmed up, then every 4 weeks.';
+ const h=$('testHistory');h.innerHTML='';if(!tests.length)return;
+ const tbl=document.createElement('table');const head=document.createElement('tr');head.innerHTML='<th>Date</th>'+TESTS.map(t=>'<th>'+t.label.replace('Front split, ','Split ').replace(' leg forward','').replace('Heels-down deep squat','Squat').replace('Sit and reach','Reach').replace('Overhead reach','Overhead').replace('Side split','Side')+'</th>').join('');tbl.append(head);
+ for(const r of [...tests].reverse()){const tr=document.createElement('tr');const td0=document.createElement('td');td0.textContent=r.date.slice(5);tr.append(td0);for(const t of TESTS){const td=document.createElement('td');td.textContent=r[t.k]==null?'—':r[t.k];tr.append(td)}tbl.append(tr)}
+ if(tests.length>1){const first=tests[0],tr=document.createElement('tr');const td0=document.createElement('td');td0.textContent='Change';tr.append(td0);
+  for(const t of TESTS){const td=document.createElement('td');const a=first[t.k],b=last[t.k];if(a==null||b==null){td.textContent='—'}else{const diff=Math.round((b-a)*10)/10,good=diff*t.better>0;td.textContent=(diff>0?'+':'')+diff;td.className=diff===0?'':good?'up':'down'}tr.append(td)}tbl.append(tr)}
+ h.append(tbl);
+}
+$('saveTest').onclick=()=>{
+ const r={date:nightDate()};let any=false;
+ for(const t of TESTS){const v=$('t_'+t.k).value;if(v!==''&&Number.isFinite(Number(v))){r[t.k]=Number(v);any=true}else r[t.k]=null}
+ if(!any){$('testDue').textContent='Fill in at least one test first.';return}
+ data.tests=data.tests.filter(x=>x.date!==r.date);data.tests.push(r);save();
+ for(const t of TESTS)$('t_'+t.k).value='';renderProgress();
+};
+
+// ---------- settings ----------
+function renderSettings(){$('optVoice').checked=!!data.settings.voice;$('optBeep').checked=!!data.settings.beep;document.querySelectorAll('[data-hold]').forEach(b=>b.classList.toggle('on',(b.dataset.hold==='long')===!!data.settings.long))}
+$('optVoice').onchange=e=>{data.settings.voice=e.target.checked;save()};
+$('optBeep').onchange=e=>{data.settings.beep=e.target.checked;save()};
+document.querySelectorAll('[data-hold]').forEach(b=>b.onclick=()=>{data.settings.long=b.dataset.hold==='long';save();renderSettings();renderTonight()});
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='max-flex-backup-'+nightDate()+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d||typeof d!=='object'||typeof d.nights!=='object'||!Array.isArray(d.tests))throw Error('Not a MAX FLEX backup');if(confirm('Replace your MAX FLEX data with this backup?')){localStorage.setItem(KEY,JSON.stringify(d));data=load();renderAll()}}catch(err){alert('That file could not be restored: '+err.message)}e.target.value=''};
+$('resetBtn').onclick=()=>{if(confirm('Clear all MAX FLEX nights, tests and settings? MAX GAINS is not touched.')){localStorage.removeItem(KEY);data=load();renderAll()}};
+
+// ---------- tabs ----------
+function show(view){for(const v of ['tonight','progress','why','settings'])$('view-'+v).hidden=v!==view;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));if(view==='progress')renderProgress();if(view==='tonight')renderTonight();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function renderAll(){renderTonight();renderProgress();renderSettings()}
+
+// ---------- cues ----------
+let actx=null,voices=[];
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(freq=880,dur=.15,count=1){if(!data.settings.beep||!actx)return;try{for(let i=0;i<count;i++){const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+i*(dur+.08);o.frequency.value=freq;g.gain.setValueAtTime(.18,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+dur)}}catch(e){}}
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+function say(text){if(!data.settings.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.98;const v=voices.find(v=>/en[-_]GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let wake=null;
+async function holdScreen(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){wake=null}}
+function freeScreen(){try{wake&&wake.release()}catch(e){}wake=null}
+
+// ---------- player ----------
+let P=null,timer=null;
+function startRoutine(){
+ unlockAudio();
+ const t=todaysTraining();
+ P={type:t.type,steps:buildSteps(t.type),i:0,phase:'ready',paused:false,remain:0,held:0,half:false,lastTick:null};
+ $('player').hidden=false;$('finish').hidden=true;$('pMain').hidden=false;$('pCtrls').hidden=false;$('pEnd').textContent='End';
+ enterReady();holdScreen();clearInterval(timer);timer=setInterval(tick,200);
+}
+function enterReady(){const s=P.steps[P.i];P.phase='ready';P.half=false;P.lastTick=null;P.endAt=Date.now()+(s.second?SWITCH:READY)*1000;
+ say(s.second?'Switch sides. '+s.side+'.':s.name+(s.side?'. '+s.side:'')+'. Get into position.');draw()}
+function enterHold(){const s=P.steps[P.i];P.phase='hold';P.endAt=Date.now()+s.secs*1000;beep(988,.18);buzz(120);say('Hold.');draw()}
+function nextStep(){P.i++;if(P.i>=P.steps.length)finish(true);else enterReady()}
+function tick(){
+ if(!P||P.paused||P.phase==='done')return;
+ const s=P.steps[P.i],left=(P.endAt-Date.now())/1000;
+ if(P.phase==='ready'&&left<=3&&left>0){const sec=Math.ceil(left);if(P.lastTick!==sec){P.lastTick=sec;beep(660,.07)}}
+ if(P.phase==='hold'&&!P.half&&s.secs>=45&&left<=s.secs/2){P.half=true;say('Halfway. Breathe out and sink a little deeper.')}
+ if(left<=0){if(P.phase==='ready')enterHold();else{P.held+=s.secs;beep(784,.12,2);buzz([90,60,90]);nextStep()}return}
+ draw();
+}
+function draw(){
+ if(!P||P.phase==='done')return;
+ const s=P.steps[P.i],next=P.steps[P.i+1];
+ const left=P.paused?P.remain/1000:(P.endAt-Date.now())/1000;
+ $('pCount').textContent=(P.i+1)+' of '+P.steps.length;
+ $('pBar').style.width=(100*P.i/P.steps.length)+'%';
+ $('pPhase').textContent=P.paused?'Paused':P.phase==='ready'?(s.second?'Switch sides':'Get into position'):'Hold';
+ $('pPhase').className=P.phase==='hold'&&!P.paused?'hold':'';
+ $('pName').textContent=s.name;$('pSide').textContent=s.side;$('pTime').textContent=fmt(left);$('pHow').textContent=s.how;
+ $('pNext').textContent=next?'Next: '+next.name+(next.side?' · '+next.side:''):'Last one';
+ $('pPause').textContent=P.paused?'Resume':'Pause';
+}
+$('pPause').onclick=()=>{if(!P||P.phase==='done')return;if(P.paused){P.paused=false;P.endAt=Date.now()+P.remain;holdScreen()}else{P.paused=true;P.remain=Math.max(0,P.endAt-Date.now());try{speechSynthesis.cancel()}catch(e){}}draw()};
+$('pSkip').onclick=()=>{if(!P||P.phase==='done')return;P.paused=false;nextStep()};
+$('pBack').onclick=()=>{if(!P||P.phase==='done')return;P.paused=false;
+ // Back restarts this stretch; a second tap within its get-ready time goes to the one before.
+ if(P.phase==='ready'&&P.i>0&&P.endAt-Date.now()>(P.steps[P.i].second?SWITCH:READY)*1000-2500)P.i--;
+ enterReady()};
+$('pEnd').onclick=()=>{if(!P)return;if(P.phase==='done'){closePlayer();return}finish(false)};
+function finish(full){
+ clearInterval(timer);timer=null;freeScreen();
+ const total=P.steps.reduce((t,s)=>t+s.secs,0),pct=total?P.held/total:0;
+ P.phase='done';$('pMain').hidden=true;$('pCtrls').hidden=true;$('finish').hidden=false;$('pBar').style.width=(full?100:100*pct)+'%';$('pEnd').textContent='Close';$('pCount').textContent='';
+ if(full){logNight(true);$('fTitle').textContent='Done';$('fText').textContent='Night logged. Streak: '+streak()+' night'+(streak()===1?'':'s')+'. Sleep well.';$('fLog').hidden=true;beep(1046,.25);say('Done. Night logged.')}
+ else{$('fTitle').textContent='Stopped early';$('fText').textContent='You held '+Math.round(pct*100)+'% of tonight\'s routine.';$('fLog').hidden=pct<.5;try{speechSynthesis.cancel()}catch(e){}}
+}
+$('fLog').onclick=()=>{logNight(false);$('fLog').hidden=true;$('fText').textContent='Logged. Streak: '+streak()+' night'+(streak()===1?'':'s')+'.'};
+$('fClose').onclick=closePlayer;
+function logNight(full){const d=nightDate(),prev=data.nights[d];data.nights[d]={type:P.type,secs:Math.max(P.held,prev?.secs||0),full:full||!!prev?.full,at:new Date().toISOString()};save()}
+function closePlayer(){clearInterval(timer);timer=null;freeScreen();P=null;$('player').hidden=true;renderTonight()}
+$('startBtn').onclick=startRoutine;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(P&&P.phase!=='done'&&!P.paused)holdScreen();if(!P)renderTonight()}});
+
+renderAll();
+
+// ---------- offline + updates ----------
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{
+ const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!P){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+})}
+</script>
+</body>
+</html>

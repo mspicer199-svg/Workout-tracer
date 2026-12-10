@@ -17,7 +17,8 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     // Remove caches from older versions so stale copies cannot be served.
     const names = await caches.keys();
-    await Promise.all(names.filter(n => n !== CACHE).map(n => caches.delete(n)));
+    // Only MAX GAINS caches: MAX FLEX (in /flex/) keeps its own.
+    await Promise.all(names.filter(n => n.startsWith('max-gains-') && n !== CACHE).map(n => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -28,6 +29,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && req.url !== CDN) return; // Supabase API calls always go straight to the network
+  if (sameOrigin && url.pathname.includes('/flex/')) return; // MAX FLEX is a separate app with its own service worker
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
