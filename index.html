@@ -318,7 +318,7 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 .mg-vol-track .band{position:absolute;left:41.66%;width:41.66%;top:0;bottom:0;background:#1d3a2c}
 .mg-vol-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
 .mg-vol-track .fill.low{background:#f0b35a}.mg-vol-track .fill.ok{background:var(--good)}.mg-vol-track .fill.high{background:#ff7a7a}
-</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V8.9</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
+</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V9.0</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
 <nav class="nav" aria-label="Journal sections"><button class="active" data-tab="training">Train</button><button data-tab="history">History</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav><div class="view" id="view-training">
 <section class="card"><div class="row"><div><h2 style="margin:0">Training journal</h2><div class="sub" id="weekLabel">Week 1 · Baseline</div></div><span class="pill">Active</span></div>
 <div class="grid training-selectors"><div class="wide"><label for="workout">Workout</label><select id="workout"></select></div>
@@ -484,7 +484,7 @@ function render(){
 function renderTrainingTargets(workout,date){
  const out=$('trainingCoach');if(!out)return;
  if(/park/i.test(workout||'')){out.innerHTML=/^thu/i.test(workout)?'<strong>Park practice · handstand day:</strong> Clean reps, not training, so the gym days get your recovery. Start with the 4 wall handstands. When all 4 reach 40 seconds with a straight line, move your hands a little closer to the wall and write the distance in the Park log. Once that is controlled and you can bail out safely, spend up to 5 minutes on freestanding kick-ups and log your best clean balance (leave that box empty until then). Then pike push-ups and tuck L-sits, stopping each set 2–3 reps short of failure, and finish with 2 easy dead hangs. Your stretching is in MAX FLEX at bedtime.':'<strong>Park practice · muscle-up day:</strong> Clean reps, not training. Two easy wall holds first. The muscle-up singles box stays empty until your high pulls keep reaching your lower chest and the low-bar transition is smooth; then do a few fresh singles before the high pulls. High pulls: as fast and high as you can, about 2 minutes between sets, and end the set as soon as speed or height drops. Film one set from the side and write the pull height in the Park log. Then low-bar transitions, straight-bar dips and strict pull-ups, 2–3 reps short of failure, and finish with leg raises. If Saturday\'s carries keep tiring your grip for today, cut the carries first.';return}
- out.innerHTML='<strong>Progression rule:</strong> Stop isolation exercises 0–1 reps from failure, compound lifts 1–2, and the light thumb and rotation work 2–3. Add the smallest weight step once every set reaches the top of the range. If a set falls below the range, repeat the weight; if that happens on two sessions in a row, drop about 5–10%. If the next plate is a big jump, keep adding reps until every set is 3 past the top, then try it on set 1 and go back to the old weight if that set falls below the range. Top sets: add the smallest step once you hit the top of the range with 2–3 reps left. Back-offs: start 10–15% below the top set, then progress them on their own. Exercise-specific suggestions appear above each warm-up section.';
+ out.innerHTML='<strong>Progression rule:</strong> Stop isolation exercises 0–1 reps from failure, compound lifts 1–2, and the light thumb and rotation work 2–3. Add the smallest weight step once every set reaches the top of the range. If a set falls below the range, repeat the weight; if that happens on two sessions in a row, drop about 5–10%. The top of the range is the cap: stop there. When every set reaches it, try the smallest increase on set 1. If set 1 gets at least the bottom of the range, keep the new weight while the sets stay in range; if not, finish at the old weight and build every set to 3 past the top before testing again. Top sets stay inside their range: add the smallest step once you hit the top with 2–3 reps left. Back-offs: start 10–15% below the top set, then progress them on their own. Exercise-specific suggestions appear above each warm-up section.';
 }
 function updateEnergy(){}
 function updateProgress(){const all=[...document.querySelectorAll('[data-k="0"]')];const logged=all.filter(el=>{const r=document.querySelector(`[data-e="${el.dataset.e}"][data-s="${el.dataset.s}"][data-k="1"]`);return el.value!==''&&Number(el.value)>=0&&r.value!==''&&Number.isInteger(Number(r.value))&&Number(r.value)>0}).length;$("setCount").textContent=`${logged}/${all.length} logged`;$("progressBar").style.width=(all.length?100*logged/all.length:0)+"%"}
@@ -1308,45 +1308,78 @@ function buildSuggestion(name,workout,date,n,range){
  const display=arr=>arr.length?arr.map(a=>`${fmt(a[0])}kg × ${a[1]}`).join(' · '):'—';
  const last=display(sets);
  const suggested=sets.map(a=>[Number(a[0]),Number(a[1])]);
- // V8.9: add weight only when EVERY set reaches the top of the range at the target effort.
- // Below the range: repeat the weight; below it on two sessions in a row at that weight: drop 5–10%.
- // A big cable-stack jump: build to 3 reps past the top on every set, then test the next plate on set 1.
- const kg=suggested[0][0],isTop=/\(top set\)$/.test(name),metres=/\(metres\)/i.test(name);
+ // V9.0 progression (agreed 12 Dec 2026):
+ // - The top of the range is the normal cap. Every set at the top: try the smallest increase on set 1.
+ // - Set 1 at the new load gets at least the bottom of the range: keep the new load while the sets stay in range.
+ // - Set 1 falls below the range: finish at the old weight, build every set to top + 3, then test set 1 again.
+ // - Below the range at one weight: repeat it; two sessions in a row: drop 5–10%. Top sets stay inside their range.
+ const isTop=/\(top set\)$/.test(name),metres=/\(metres\)/i.test(name);
+ const heavy=suggested[0][0],others=suggested.slice(1);
+ const testLike=!same&&others.length>0&&others.every(a=>a[0]<=heavy)&&others.some(a=>a[0]<heavy);
+ const base=testLike?Math.min(...others.map(a=>a[0])):heavy;
+ const kg=same?heavy:base;
  let message='',tag='',next='';
  if(bounds){
-  const [low,high]=bounds,full=sets.length>=n;
-  next=isTop?`Add weight when you hit ${high} with 2–3 reps left`:metres?`Heavier dumbbells when every walk reaches ${high} metres`:`Add weight when every set hits ${high}`;
-  const allTop=full&&suggested.every(a=>a[1]>=high),allOver=full&&suggested.every(a=>a[1]>=high+3);
-  const below=suggested.findIndex(a=>a[1]<low);
+  const [low,high]=bounds,full=sets.length>=n,cue=high+3;
+  const failedTest=testLike&&suggested[0][1]<low,landed=testLike&&!failedTest;
+  // Still building to top + 3 after a failed test at this weight?
+  let building=false;
+  if(same&&!isTop&&!metres){
+   let at=found;
+   for(let i=0;i<8&&at;i++){
+    const older=pastExercise(name,workout,at.date);if(!older)break;
+    const o=(older.exercise.sets||[]).filter(x=>x[0]!==''&&Number(x[1])>0).slice(0,n).map(x=>[Number(x[0]),Number(x[1])]);
+    if(!o.length)break;
+    const oRest=o.slice(1);
+    if(o.length>1&&o[0][0]>heavy&&o[0][1]<low&&oRest.every(x=>x[0]===heavy)){building=true;break}
+    if(!o.every(x=>x[0]===heavy))break;
+    at=older;
+   }
+  }
+  const allTop=full&&suggested.every(a=>a[1]>=high),allCue=full&&suggested.every(a=>a[1]>=cue);
+  const below=same?suggested.findIndex(a=>a[1]<low):-1;
   let missedTwice=false;
   if(same&&below!==-1){
    const older=pastExercise(name,workout,found.date);
    const o=older?(older.exercise.sets||[]).slice(0,n).map(a=>[Number(a[0]),Number(a[1])]):[];
    missedTwice=o.length>0&&o.every(a=>a[0]===kg)&&o.some(a=>a[1]<low);
   }
-  if(!same){
+  next=isTop?`Stop at ${high}. Add weight when you hit ${high} with 2–3 reps left`
+   :metres?`Heavier dumbbells when every walk reaches ${high} metres`
+   :(building||failedTest)?`Building to ${cue}, then test the next plate on set 1`
+   :`Stop at ${high}. Add weight when every set hits it`;
+  if(failedTest){
+   tag=`Next · Build to ${cue}`;
+   message=`Set 1 at ${fmt(heavy)} kg got ${suggested[0][1]}, below ${low}, so that jump is too big for now. Stay at ${fmt(base)} kg and build every set towards ${cue} clean reps (going past ${high} is right here), then try the next plate on set 1 again.`;
+  }else if(landed){
+   tag=`Next · Use ${fmt(heavy)} kg`;
+   message=`Set 1 at ${fmt(heavy)} kg landed in range, so use it for every set next time, keeping 1–2 RIR. If a set falls below ${low}, finish the rest at ${fmt(base)} kg.`;
+  }else if(!same){
    tag='Next · One weight for every set';
-   message=`Use one weight for every set so the sets can be compared. Start at ${fmt(kg)} kg, keeping 1–2 RIR.`;
-  }else if(allOver&&!isTop&&!metres){
-   tag='Next · Test the next plate';
-   message=`Every set was 3 or more reps past ${high}. Try the next plate on set 1. If that set lands below ${low}, go back to ${fmt(kg)} kg for the rest.`;
-  }else if(allTop){
-   tag='Next · Add weight';
-   message=isTop?`You hit ${high}. If that was with 2–3 reps left, increase by the smallest available weight increment (about 2.5 kg on upper-body lifts, 5 kg on lower-body lifts).`
-    :metres?`Every walk reached ${high} metres, so increase by the smallest available weight increment.`
-    :`Every set hit ${high}, so increase by the smallest available weight increment, keeping 1–2 RIR. If the next plate is a big jump (more than about 10%), stay at ${fmt(kg)} kg and keep adding reps until every set is 3 past ${high}, then try it on set 1.`;
+   message=`Use one weight for every set so the sets can be compared. Start at ${fmt(heavy)} kg, keeping 1–2 RIR.`;
   }else if(below!==-1&&missedTwice){
    tag='Next · Drop 5–10%';
    message=`Set ${below+1} fell below ${low} on two sessions in a row at ${fmt(kg)} kg. Drop about 5–10% (the smallest step the equipment allows) and build back up, keeping 1–2 RIR.`;
   }else if(below!==-1){
    tag=`Next · Repeat ${fmt(kg)} kg`;
    message=`Set ${below+1} fell below ${low}. Repeat ${fmt(kg)} kg next time, keeping 1–2 RIR. If it happens again, drop about 5–10%.`;
+  }else if(building&&allCue){
+   tag='Next · Test the next plate';
+   message=`Every set reached ${cue}. Try the next plate on set 1 again. If it gets at least ${low} clean reps, keep it while the sets stay in range; if not, finish at ${fmt(kg)} kg.`;
+  }else if(building){
+   tag=`Next · Build to ${cue}`;
+   message=`The next plate was too big last time, so stay at ${fmt(kg)} kg and build every set towards ${cue} clean reps, keeping 1–2 RIR. Then try the next plate on set 1.`;
+  }else if(allTop){
+   tag='Next · Add weight';
+   message=isTop?`You hit ${high}. Keep top sets at ${high} or fewer: if that was with 2–3 reps left, increase by the smallest available weight increment (about 2.5 kg on upper-body lifts, 5 kg on lower-body lifts).`
+    :metres?`Every walk reached ${high} metres, so increase by the smallest available weight increment.`
+    :`Every set hit ${high}, so increase by the smallest available weight increment on set 1. If set 1 gets at least ${low} clean reps, keep the new weight while the sets stay in range; if it falls below ${low}, finish at ${fmt(kg)} kg and build every set to ${cue} before trying again.`;
   }else if(!full){
    tag=`Next · Do all ${n} sets`;
    message=`Do all ${n} sets at ${fmt(kg)} kg, keeping 1–2 RIR. Add weight once every set hits ${high}.`;
   }else{
    tag='Next · Add reps';
-   message=`Keep ${fmt(kg)} kg and add reps until every set hits ${high}, keeping 1–2 RIR.`;
+   message=`Keep ${fmt(kg)} kg and add reps until every set hits ${high}, keeping 1–2 RIR. Stop each set at ${high}.`;
   }
  }else{message='Keep 1–2 RIR, then progress load or reps at consistent technique.'}
  const variation=(found.similar?' · logged as '+found.form:'')+(found.workout!==workout?' · '+found.workout:'');
