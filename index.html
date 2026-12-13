@@ -318,7 +318,7 @@ label:has(input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:1
 .mg-vol-track .band{position:absolute;left:41.66%;width:41.66%;top:0;bottom:0;background:#1d3a2c}
 .mg-vol-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
 .mg-vol-track .fill.low{background:#f0b35a}.mg-vol-track .fill.ok{background:var(--good)}.mg-vol-track .fill.high{background:#ff7a7a}
-</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V9.3</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
+</style></head><body><main class="wrap"><header class="brand-header"><img src="max-gains-logo.png?v=2" onerror="this.onerror=null;this.src='icon-192.png?v=2'" alt="MAX GAINS logo" width="76" height="76"><div><h1>MAX GAINS <span class="brand-version">V9.4</span></h1><p>Growth + strength · Leg-priority bodybuilding journal</p></div></header>
 <nav class="nav" aria-label="Journal sections"><button class="active" data-tab="training">Train</button><button data-tab="history">History</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav><div class="view" id="view-training">
 <section class="card"><div class="row"><div><h2 style="margin:0">Training journal</h2><div class="sub" id="weekLabel">Week 1 · Baseline</div></div><span class="pill">Active</span></div>
 <div class="grid training-selectors"><div class="wide"><label for="workout">Workout</label><select id="workout"></select></div>
@@ -1988,34 +1988,5 @@ renderProgress=function(){_renderProgressV7();try{renderStrength();renderBody()}
  const up=updateProgress;updateProgress=function(){up();try{count()}catch(e){}};
  const r1=render;render=function(){r1();sync();try{count()}catch(e){}};
  sync();try{count()}catch(e){}
-})();
-// V9.3: a reps-in-reserve box under each heavy top set. It fills the third value of the set, which the
-// database already stores as rir, so the monthly check-in can see how hard the top sets were.
-(()=>{
- const st=document.createElement('style');
- st.textContent='#view-training .mg-rir{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}#view-training .mg-rir input{width:64px;padding:8px 6px}';
- document.head.append(st);
- function lastRir(name,workout,date){
-  const r=records.filter(x=>x.date<date&&!isDeletedTest(x)&&(x.exercises||[]).some(e=>e.name===name&&e.sets?.[0]&&e.sets[0][2]!==''&&e.sets[0][2]!=null)).sort((a,b)=>b.date.localeCompare(a.date))[0];
-  return r?r.exercises.find(e=>e.name===name).sets[0][2]:null;
- }
- function addBoxes(){
-  const workout=document.getElementById('workout')?.value||'',date=document.getElementById('date')?.value||'';
-  const saved=records.find(r=>r.workout===workout&&r.date===date);
-  document.querySelectorAll('#exercises .exercise').forEach((box,ei)=>{
-   const name=(box.querySelector('h3')?.textContent||'').replace(/^\d+\.\s*/,'').trim();
-   if(!/\(top set\)$/.test(name)||box.querySelector('.mg-rir'))return;
-   const row=box.querySelector('.setrow:not(.warmup-row)');if(!row)return;
-   const cur=saved?.exercises?.find(e=>e.name===name)?.sets?.[0]?.[2];
-   const last=lastRir(name,workout,date);
-   const wrap=document.createElement('div');wrap.className='mg-rir';
-   wrap.innerHTML=`<label for="mgRir${ei}">Reps left in the tank (RIR)</label><input id="mgRir${ei}" data-rir-e="${ei}" type="number" inputmode="numeric" min="0" max="10" step="1" placeholder="${last!=null?'last '+last:'2–3'}">`;
-   if(cur!==''&&cur!=null)wrap.querySelector('input').value=cur;
-   row.after(wrap);
-  });
- }
- const c0=collect;collect=function(){const r=c0();try{r.exercises.forEach((e,ei)=>{const el=document.querySelector(`[data-rir-e="${ei}"]`);if(el&&el.value!==''&&e.sets[0])e.sets[0][2]=Number(el.value)})}catch(err){}return r};
- const r1=render;render=function(){r1();try{addBoxes()}catch(e){}};
- try{addBoxes()}catch(e){}
 })();
 </script></body></html>
