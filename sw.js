@@ -1,15 +1,19 @@
 // MAX GAINS service worker: opens offline, always prefers the newest files when online.
-const CACHE = 'max-gains-v38';
+const CACHE = 'max-gains-v39';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './max-gains-logo.png?v=2'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // One missing file must not stop the app installing, so add each file on its own.
-    await Promise.all(ASSETS.map(url => cache.add(url).catch(() => {})));
+    // Fetch the new journal before removing any working offline copy.
+    const page = await fetch('./index.html', {cache: 'reload'});
+    if (!page.ok) throw Error('Journal unavailable');
+    await cache.put('./index.html', page.clone());
+    await cache.put('./', page);
+    await Promise.all(ASSETS.slice(2).map(url => cache.add(url).catch(() => {})));
     try { await cache.add(new Request(CDN, { mode: 'no-cors' })); } catch (e) {}
-    await self.skipWaiting();
+    // Let open sessions finish. Activate on the next cold start.
   })());
 });
 

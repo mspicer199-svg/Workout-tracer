@@ -14,14 +14,14 @@ Open the android/ project in Android Studio, install Android SDK 36, use JDK 17,
 
 ## Pairing and transfer
 1. Keep the watch paired with Samsung Health. On your phone, Samsung Health → Settings → Health Connect; allow Samsung Health to write steps, sleep and heart-rate data. Enable Samsung Health cloud sync if required. Reopen Samsung Health after granting permissions.
-2. Back up your current MAX GAINS app in Settings. Deploy the accompanying `MAX-GAINS-v6.5.html` by renaming it `index.html` and replacing only the existing website file. Keep all other assets and the URL unchanged. Refresh and verify V6.5.
+2. Open MAX GAINS V10.5 or later and use Settings to save a full backup before importing data.
 3. Open the installed MAX GAINS Watch app on the phone. Tap Connect and grant the read permissions you want. Refresh. Review the data, tap Export for MAX GAINS and choose a file location.
 4. In your existing MAX GAINS website, open Health → Watch & Health Connect → Import watch JSON and choose the saved file. Repeat as needed. The companion automatically tries reading on launch once permission exists, but transfer to the website is manual.
-5. To preserve watch history, use Export watch history in the website Health tab. The existing full app backup does not contain this separate watch store. Keep exports private.
+5. The full backup includes watch history, tape measurements and daily weigh-ins. Health also offers a separate watch JSON export. Keep these files private.
 
 ## Data and limitations
 - Reads Health Connect daily aggregate steps, sleep-session minutes, average recorded heart rate and resting heart rate if supplied. Data may include multiple Health Connect sources; it is not guaranteed to be watch-only. Resting HR may be absent. Sleep sessions are allocated to local calendar days, not wake-date overnight totals. Today's values may be incomplete. HRV, calories, oxygen, and BP are not imported in this preview.
-- Read-only permissions, no internet permission, no background health reads, no cloud upload, no direct smartwatch app. The website import does not modify manual measurements, workouts, or the programme. Missing values do not become zero. Day records merge by date; new exports replace available metrics, older exports do not replace newer recorded values.
+- Read-only permissions, no internet permission, no background health reads, no cloud upload, no direct smartwatch app. The website import does not modify manual measurements, workouts, or the programme. Missing values do not become zero. Records merge by date. Imported readings for the same metric and day replace the existing value after confirmation. Import newer exports last.
 - Verify on a real device against Samsung Health. Some data may sync late or differ by source aggregation and time-zone boundaries. Do not use this as a medical device.
 
 Official references:
